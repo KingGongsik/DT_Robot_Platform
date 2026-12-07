@@ -1,0 +1,76 @@
+# ── 디지털트윈 Export와 거기서 나온 부산물: git에 올리지 않는다 ──
+# Export .zip 은 twin_exports/ 에 넣는다 (안내 파일 README.md 만 올라감)
+twin_exports/*
+!twin_exports/README.md
+*.zip
+
+# 서버가 만드는 것: 풀어 놓은 워크스페이스, 업로드, 검증 기록·리포트, 학습 결과
+data/
+uploads/
+outputs/
+workspaces/
+runs/
+
+# 3D·트윈 파일 (트윈에서 나왔거나 변환한 것)
+*.glb
+*.gltf
+*.blend
+*.blend1
+*.usd
+*.usda
+*.usdc
+*.usdz
+*.fbx
+*.obj
+*.stl
+*.dae
+*.pgm
+
+# 공개하지 않는 문서 · Claude 작업 메모
+private/
+CLAUDE.md
+
+# 기본 정책 (fetch_assets.sh 가 복사)
+app/models/
+
+# 정책·모델 가중치
+*.npz
+*.onnx
+*.pt
+*.pth
+*.safetensors
+*.ckpt
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# 기타
+MUJOCO_LOG.TXT
+.DS_Store
+
+# 외부 정책 꾸러미 (가중치가 들어 있음)
+policy_exports/
+
+# 학습 데이터·영상·로그
+*.h5
+*.hdf5
+*.pkl
+*.parquet
+*.mp4
+*.webm
+*.log
+
+# 비밀값·인증 정보
+.env
+.env.*
+*.pem
+*.key
+credentials*.json
+secrets*
+
+# 편집기
+.vscode/
+.idea/
+.claude/settings.local.json

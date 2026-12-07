@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DT Robot Platform</title>
+<link rel="stylesheet" href="/web/style.css">
+<script type="importmap">
+{"imports": {"three": "/web/vendor/three/build/three.module.js", "three/addons/": "/web/vendor/three/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div class="app">
+  <nav class="side">
+    <div class="brand">DT Robot Platform<small>트윈 → 로봇 학습·검증</small></div>
+    <button data-go="ws">▦ 워크스페이스</button>
+    <div class="wsbox" id="wsbox"></div>
+    <button data-go="twin">⌂ 트윈 보기</button>
+    <button data-go="learn">◎ 학습</button>
+    <button data-go="validate">✓ 검증</button>
+    <button data-go="report">▤ 리포트</button>
+    <div class="foot">MuJoCo 검증 · 이 PC에서 실행</div>
+  </nav>
+  <main id="main"></main>
+</div>
+<div id="toast" class="toast hidden"></div>
+<script type="module" src="/web/app.js"></script>
+</body>
+</html>

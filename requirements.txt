@@ -1,0 +1,11 @@
+# DT_Robot_Platform 서버 (Python 3.10)
+mujoco==3.17.0
+gymnasium==1.4.0
+numpy==2.2.6
+fastapi
+uvicorn
+python-multipart
+trimesh
+meshoptimizer
+fast_simplification
+pillow

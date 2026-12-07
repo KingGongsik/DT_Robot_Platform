@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DT Robot Platform — 화면 시안</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#fff; --ink:#1c2230; --muted:#6b7280; --line:#e4e7ec;
+    --accent:#2f6fed; --accent-soft:#e8effd; --ok:#15803d; --ok-soft:#e7f6ec;
+    --warn:#b45309; --warn-soft:#fdf3e3; --bad:#c62828; --bad-soft:#fdecec;
+    --mj:#2f6fed; --is:#7c4dcc;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;overflow:hidden}
+  body{font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45}
+  button{font:inherit;cursor:pointer;color:inherit}
+  code{font-size:12.5px}
+
+  /* 화면 틀: 세로 스크롤 없이 한 화면에 */
+  .app{display:flex;height:100vh}
+  .side{width:210px;background:#151a26;color:#cfd5e2;padding:18px 12px;display:flex;flex-direction:column;gap:4px;flex-shrink:0}
+  .logo{color:#fff;font-weight:700;font-size:16px;margin:0 6px 4px}
+  .logo small{display:block;color:#8a93a8;font-weight:400;font-size:12px}
+  .ws-now{margin:12px 6px 8px;padding:10px;border-radius:8px;background:#1f2636;font-size:12px}
+  .ws-now b{color:#fff;display:block;font-size:13px}
+  .nav{background:none;border:0;color:#cfd5e2;text-align:left;padding:9px 10px;border-radius:7px}
+  .nav:hover:not(:disabled){background:#222a3b}
+  .nav.on{background:var(--accent);color:#fff}
+  .nav:disabled{opacity:.35;cursor:default}
+  .side .foot{margin-top:auto;font-size:11px;color:#7b8498;padding:6px}
+  main{flex:1;min-width:0;height:100vh;overflow:hidden;padding:18px 28px 16px}
+  .inner{max-width:1520px;margin:0 auto;height:100%;display:flex;flex-direction:column}
+  .hd{flex:0 0 auto;margin-bottom:12px}
+  .page{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+  .fill{flex:1;min-height:0}
+  .col{display:flex;flex-direction:column;min-height:0}
+
+  h1{font-size:21px;margin:0}
+  .sub{color:var(--muted);margin:2px 0 0}
+  .crumb{color:var(--muted);font-size:12px;margin-bottom:4px}
+  .crumb a{color:var(--accent);cursor:pointer}
+  .row{display:flex;gap:12px;align-items:center}
+  .grid{display:grid;gap:12px}
+  .g2{grid-template-columns:1fr 1fr} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .card h3{margin:0 0 10px;font-size:14px;display:flex;align-items:center;gap:8px}
+  .card h3 .r{margin-left:auto;font-weight:400}
+  .btn{border:1px solid var(--line);background:#fff;padding:7px 14px;border-radius:8px}
+  .btn:hover{border-color:#c5cbd6}
+  .btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.pri:disabled{background:#a9bff2;border-color:#a9bff2;cursor:default}
+  .btn.sm{padding:3px 10px;font-size:12px}
+  .tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11.5px;background:#eef0f4;color:#4b5563;white-space:nowrap}
+  .tag.ok{background:var(--ok-soft);color:var(--ok)} .tag.warn{background:var(--warn-soft);color:var(--warn)}
+  .tag.bad{background:var(--bad-soft);color:var(--bad)} .tag.blue{background:var(--accent-soft);color:var(--accent)}
+  .mini{font-size:12px;color:var(--muted)}
+  .meta{color:var(--muted);font-size:12px}
+
+  /* 워크스페이스 카드 */
+  .wscard{cursor:pointer;transition:.15s;display:flex;flex-direction:column;gap:6px}
+  .wscard:hover{border-color:var(--accent);box-shadow:0 4px 14px rgba(47,111,237,.1)}
+  .wscard .top{display:flex;align-items:center;gap:10px}
+  .wscard .ic{width:40px;height:40px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:20px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}
+  .stats div{background:#f6f7fa;border-radius:8px;padding:6px 8px;font-size:12px;color:var(--muted)}
+  .stats b{display:block;color:var(--ink);font-size:14px}
+  .newcard{border:2px dashed #c9d2e3;background:transparent;display:flex;align-items:center;justify-content:center;flex-direction:column;color:var(--accent);min-height:190px}
+
+  .big{display:flex;align-items:center;gap:16px;padding:18px 22px;border-radius:14px;border:1px solid var(--line);background:#fff;text-align:left;transition:.15s}
+  .big:hover{border-color:var(--accent);box-shadow:0 6px 20px rgba(47,111,237,.12)}
+  .big .ico{width:48px;height:48px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+  .big b{font-size:18px;display:block} .big span{color:var(--muted)}
+  .big .go{margin-left:auto;color:var(--accent);font-size:20px}
+  .lock{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 14px}
+  .li{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #f0f1f4}
+  .li:last-child{border-bottom:0}
+  .li .v{margin-left:auto}
+
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:middle}
+  th{color:var(--muted);font-weight:500;font-size:12px}
+  tr:last-child td{border-bottom:0}
+  tr.click{cursor:pointer} tr.click:hover{background:#f8f9fb}
+
+  /* 로봇 고르기: 가로 한 줄 스크롤 */
+  .stripwrap{position:relative}
+  .strip{display:flex;gap:10px;overflow-x:auto;scroll-behavior:smooth;padding:2px 2px 8px;scrollbar-width:thin}
+  .rb{flex:0 0 176px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px;text-align:left;position:relative;transition:.12s}
+  .rb:hover{border-color:#b8c4dc}
+  .rb.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 1px var(--accent) inset}
+  .rb svg{display:block;height:54px;width:100%;margin-bottom:6px}
+  .rb b{display:block;font-size:13.5px} .rb span{font-size:11.5px;color:var(--muted)}
+  .rb .tag{position:absolute;top:8px;right:8px}
+  .arrow{position:absolute;top:34px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.08);z-index:2}
+  .arrow.l{left:-12px} .arrow.r{right:-12px}
+
+  .drop{border:2px dashed #b8c4dc;border-radius:12px;padding:22px;text-align:center;background:#fafbfd;transition:.15s}
+  .drop.over{border-color:var(--accent);background:var(--accent-soft)}
+  .drop .ico{font-size:26px}
+  .check{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #f0f1f4}
+  .check:last-child{border-bottom:0}
+  .check.anim{animation:fade .3s}
+  .check .st{width:22px;text-align:center}
+  .check .v{margin-left:auto;color:var(--muted);font-size:12px}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+  .modal{position:fixed;inset:0;background:rgba(15,20,30,.45);display:flex;align-items:center;justify-content:center;z-index:10}
+  .modal.hidden{display:none}
+  .modal .box{background:#fff;border-radius:14px;width:640px;max-height:92vh;overflow:auto;padding:22px}
+
+  .stepper{display:flex;gap:6px;flex:0 0 auto}
+  .stepper div{flex:1;padding:7px 10px;border-radius:8px;background:#eceff4;color:var(--muted);font-size:12px}
+  .stepper div.on{background:var(--accent);color:#fff}
+  .stepper div.done{background:var(--accent-soft);color:var(--accent)}
+  .opt{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff;text-align:left;width:100%}
+  .opt.on{border-color:var(--accent);background:var(--accent-soft)}
+  .opt b{display:block;font-size:13.5px} .opt span{color:var(--muted);font-size:12px}
+  .stack{display:flex;flex-direction:column;gap:8px}
+  .q{margin-bottom:12px} .q label{display:block;font-weight:600;margin-bottom:6px}
+  .q .opts{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:4px 12px;font-size:12.5px}
+  .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  pre.yaml{background:#151a26;color:#d7e0f2;border-radius:10px;padding:14px;font-size:12.5px;margin:0;white-space:pre-wrap;overflow:auto}
+  pre.yaml .miss{color:#ff9f7a}
+  .note{padding:9px 13px;border-radius:9px;font-size:13px}
+  .note.warn{background:var(--warn-soft);color:#7c3d06} .note.ok{background:var(--ok-soft);color:#14532d}
+  .note.bad{background:var(--bad-soft);color:#7f1d1d} .note.info{background:var(--accent-soft);color:#1e3a8a}
+  .bar{height:8px;background:#eceff4;border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
+  .kpi{padding:10px 16px} .kpi b{font-size:24px;display:block} .kpi span{color:var(--muted);font-size:12px}
+  .actions{display:flex;justify-content:space-between;flex:0 0 auto}
+  .legend{display:flex;gap:14px;font-size:12px;color:var(--muted);font-weight:400}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+  .clip{border-radius:8px;overflow:hidden;border:1px solid var(--line);display:flex}
+  .clip .v{width:84px;flex-shrink:0;background:#1b2130;display:flex;align-items:center;justify-content:center;color:#8994ab;font-size:18px}
+  .clip p{margin:0;padding:7px 10px;font-size:12px}
+  input[type=text],input[type=number],select{font:inherit;border:1px solid var(--line);border-radius:7px;padding:4px 8px;background:#fff}
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-top:8px}
+  .tabs button{background:none;border:0;padding:8px 14px;color:var(--muted);border-bottom:2px solid transparent}
+  .tabs button.on{color:var(--accent);border-color:var(--accent);font-weight:600}
+  .svgfill{flex:1;min-height:0;display:flex}
+  .svgfill svg{width:100%;height:100%}
+  .demo-badge{position:fixed;right:14px;bottom:12px;background:#151a26;color:#fff;font-size:11px;padding:5px 10px;border-radius:99px;opacity:.8}
+  /* 낮은 화면 (노트북 125% 배율 등): 여백·크기 줄이기 */
+  @media (max-height:820px){
+    main{padding:12px 22px 10px}
+    .hd{margin-bottom:8px} h1{font-size:19px}
+    .page,.grid{gap:9px} .col[style*="gap"]{gap:9px!important}
+    .card{padding:10px 14px} .card h3{margin-bottom:6px}
+    .big{padding:11px 18px} .big .ico{width:40px;height:40px;font-size:20px}
+    .lock{padding:6px 12px}
+    .li,.check{padding:4px 0}
+    th,td{padding:5px 8px}
+    .rb{padding:7px 10px} .rb svg{height:38px;margin-bottom:3px} .arrow{top:24px}
+    .opt{padding:6px 10px} .opt span{font-size:11.5px} .stack{gap:6px}
+    .dbx{margin-top:6px!important;padding-top:5px!important} .dbx .opt{padding:4px 8px} .dbx .opt span{display:none} .dbx .mini{margin-top:3px!important}
+    .card:has(.dbx) .opt>span{display:none} .card:has(.chainS) .opt>span{display:none} .chainS{margin:5px 0 4px}
+    .float .rw{padding:0} .float .frow{padding:3px 7px;margin-bottom:4px} .float{top:2vh;height:95vh}
+    #tbL .opt{padding:4px 9px} #tbL .opt span{display:none} #tbL .btn{font-size:11.5px;white-space:nowrap;padding:4px 6px} #tbL,#tbR{gap:6px!important}
+    .rws{font-size:11.5px} .rw input{padding:0 4px} .frow .xi{display:none} #tbR .chip{padding:3px 9px}
+    .drawer .log{font-size:10.5px;line-height:1.35}
+    #tbR .card{padding:6px 10px!important} #tbR .card h3{margin-bottom:3px!important} #tbR .frow{margin-bottom:3px}
+    .tabs button{padding:6px 14px}
+    .kpi{padding:7px 14px} .kpi b{font-size:20px}
+    .note{padding:7px 12px}
+    .drawer .db{gap:7px;padding:9px 12px} .drawer .card{padding:8px 12px} .drawer .log{font-size:11px;line-height:1.45;padding:8px}
+    .drawer pre.code{padding:7px 10px} .drawer .dh{padding:9px 14px} .drawer .tabs button{padding:5px 12px}
+  }
+  /* AI 연결(MCP) 서랍 */
+  .aibtn{margin-top:10px;background:linear-gradient(135deg,#2f6fed,#7c4dcc);color:#fff;border:0;border-radius:8px;padding:9px 10px;text-align:left}
+  .drawer{position:fixed;top:0;right:0;width:400px;height:100vh;background:#fff;border-left:1px solid var(--line);box-shadow:-10px 0 28px rgba(0,0,0,.1);display:flex;flex-direction:column;z-index:8;transform:translateX(105%);transition:transform .2s}
+  .drawer.open{transform:none}
+  .drawer .dh{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+  .drawer .db{flex:1;min-height:0;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+  .drawer .df{padding:10px 12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+  .msg{padding:9px 12px;border-radius:10px;font-size:13px;max-width:94%}
+  .msg.u{align-self:flex-end;background:var(--accent);color:#fff}
+  .msg.a{align-self:flex-start;background:#f3f5f9}
+  .msg ul{margin:4px 0;padding-left:18px} .msg table td{padding:3px 6px;font-size:12px}
+  .msg .row{margin-top:8px;flex-wrap:wrap;gap:6px}
+  .sugg{display:flex;flex-wrap:wrap;gap:6px}
+  .sugg button{border:1px solid #c9d6f5;background:var(--accent-soft);color:#1e3a8a;border-radius:10px;padding:5px 10px;font-size:12px;text-align:left}
+  .log{font-family:ui-monospace,monospace;font-size:11.5px;background:#151a26;color:#cfe0ff;border-radius:8px;padding:10px;line-height:1.7}
+  /* 3D 재생 */
+  .view3d{position:relative;flex:1;min-height:0;border-radius:10px;overflow:hidden;background:#dfe4ec;cursor:grab}
+  .view3d canvas{display:block;width:100%;height:100%}
+  .hud{position:absolute;left:10px;top:10px;background:rgba(21,26,38,.82);color:#e6ebf5;font-size:12px;padding:8px 11px;border-radius:8px;line-height:1.65;pointer-events:none}
+  .hud b{color:#fff}
+  .hint3d{position:absolute;right:10px;bottom:8px;font-size:11px;color:#4b5563;background:rgba(255,255,255,.75);padding:3px 8px;border-radius:6px;pointer-events:none}
+  .vctrl{display:flex;align-items:center;gap:8px;margin-top:8px}
+  .vctrl input[type=range]{flex:1}
+  .ep{display:flex;flex-direction:column;gap:1px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-size:12.5px;background:#fff;text-align:left;width:100%}
+  .ep.on{border-color:var(--accent);background:var(--accent-soft)}
+  /* 웹 시연: 떠 있는 창 */
+  .float{position:fixed;left:4vw;top:5vh;width:92vw;height:88vh;background:#fff;border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.35);z-index:12;display:flex;flex-direction:column;overflow:hidden;border:1px solid #c9d2e3}
+  .float.hidden{display:none}
+  .float .fh{display:flex;align-items:center;gap:12px;padding:9px 14px;background:#151a26;color:#fff;cursor:move;user-select:none}
+  .float .fb{flex:1;min-height:0;display:grid;grid-template-columns:270px 1fr}
+  .keys{display:flex;flex-wrap:wrap;gap:6px 16px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted);background:#fafbfd}
+  kbd{display:inline-block;min-width:22px;padding:1px 6px;border:1px solid #c5cbd6;border-bottom-width:2px;border-radius:5px;background:#fff;font:600 11px ui-monospace,monospace;color:var(--ink);text-align:center;transition:.08s}
+  kbd.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  /* 작업 만들기 */
+  .chainbar{display:flex;align-items:center;flex-wrap:wrap;gap:4px;padding:8px 12px;border-bottom:1px solid var(--line);background:#fafbfd;min-height:44px}
+  .chainS{display:flex;align-items:center;flex-wrap:wrap;gap:3px;margin:8px 0 6px}
+  .blk{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:12.5px;font-weight:600;cursor:pointer}
+  .chainS .blk{padding:2px 7px;font-size:11.5px;cursor:default}
+  .blk.on{border-color:#ea580c;background:#fff7ed} .blk.warn{border-color:#f3c37a;background:#fffaf0} .blk.auto{background:#eef2ff;border-style:dashed;cursor:default}
+  .blk i{font-style:normal;background:#151a26;color:#fff;border-radius:50%;width:16px;height:16px;font-size:10px;display:inline-grid;place-items:center}
+  .blk button{border:0;background:none;color:var(--muted);font-size:10px;padding:0 1px;cursor:pointer}
+  .arr{color:var(--muted);font-size:12px}
+  .tlabel{position:absolute;transform:translate(-50%,-140%);background:rgba(21,26,38,.85);color:#fff;font-size:11px;padding:2px 6px;border-radius:6px;white-space:nowrap}
+  .tlabel.on{background:#ea580c}
+  .frow{display:flex;align-items:center;gap:8px;padding:5px 7px;border:1px solid var(--line);border-radius:8px;margin-bottom:5px}
+  .frow.on{border-color:#ea580c;background:#fff7ed}
+  .rws{margin-top:4px;font-size:12px} .rw{display:flex;align-items:center;gap:6px;padding:1px 0}
+  .rw input{width:48px;padding:1px 4px;font-size:11.5px} .sg{width:30px;text-align:center;font-weight:700;border-radius:5px;font-size:11px}
+  .sg.p{background:#dcfce7;color:#166534} .sg.m{background:#fee2e2;color:#991b1b}
+  /* GPU 셋업 */
+  .modal .box.wide{width:min(1120px,95vw)}
+  .pipe{display:flex;gap:6px} .pipe div{flex:1;font-size:12px;padding:7px 8px;border-radius:8px;background:#eceff4;color:var(--muted);text-align:center}
+  .pipe div.done{background:var(--ok-soft);color:var(--ok)} .pipe div.on{background:var(--accent);color:#fff}
+  pre.code{background:#151a26;color:#d7e0f2;border-radius:10px;padding:12px 14px;font-size:12px;margin:0;white-space:pre;overflow:auto;line-height:1.55}
+  pre.code .c{color:#7d8aa6}
+  @media print{html,body{overflow:visible}.side,.no-print,.demo-badge,.drawer{display:none} main{height:auto}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="logo">DT Robot Platform<small>트윈 → 로봇 학습·검증</small></div>
+    <button class="nav" data-r="list" onclick="go('list')">▦ 워크스페이스</button>
+    <div class="ws-now" id="wsNow" style="display:none"></div>
+    <button class="nav" data-r="home" onclick="go('home')">⌂ 개요</button>
+    <button class="nav" data-r="learn" onclick="go('learn')">◎ 학습</button>
+    <button class="nav" data-r="validate" onclick="go('validate')">✓ 검증</button>
+    <button class="nav" data-r="report" onclick="go('report')">▤ 리포트</button>
+    <button class="aibtn" onclick="toggleAI()">✦ AI 연결<div id="aiSub" style="font-size:11px;opacity:.85">MCP · 내 AI 앱 연결</div></button>
+    <div class="foot">화면 시안 · 숫자는 모두 예시입니다</div>
+  </aside>
+  <main><div class="inner" id="main"></div></main>
+</div>
+<div id="modal" class="modal hidden" onclick="if(event.target===this)closeModal()"><div class="box" id="mbox"></div></div>
+<div class="demo-badge">DEMO</div>
+<aside class="drawer" id="drawer"></aside>
+<div id="tele" class="float hidden"></div>
+<div id="taskw" class="float hidden"></div>
+
+<script src="vendor/three.min.js"></script>
+<script>
+/* ================= 상태 ================= */
+const S = {
+  route:'list', ws:null,
+  learnTab:'arm', robot:'m1013', place:'mesh', task:'reach', method:'rl', training:0, trainTimer:null,
+  navRobot:'r100', twinMap:false, navAnim:null, navResult:null,
+  vStep:0, policy:null, wiz:{}, deg2rad:false, trial:null, run:null, runTimer:null,
+  scen:{base:true,A:true,B:true}, engines:{mj:true,is:true}, reps:100,
+  damping:false, reportReady:false,
+  where:'runpod', gpu:'L40S 48GB', setup:null, setupTimer:null,
+  repTab:'sum', ep:'#17',
+  ai:{open:false, conn:null, msgs:[], busy:false},
+};
+const WS = [
+  {id:'a',name:'A동 조립라인',twin:'본사 공장 (LOD2)',date:'2026-11-28',ver:'v3',hash:'9f3a1c',parts:2485,size:'42 × 28 m',last:'검증 · 정렬 정책 · MuJoCo 95%'},
+  {id:'b',name:'물류창고 1층',twin:'물류센터 (LOD2)',date:'2026-11-12',ver:'v1',hash:'41be07',parts:1120,size:'60 × 40 m',last:'자율주행 · 지도 만들기'},
+];
+
+/* ================= 로봇 목록 ================= */
+const ARM_ROBOTS = [
+  {id:'m1013',n:'M1013',d:'두산 · 6축 · 고정 팔',t:'arm',tag:['ok','추천']},
+  {id:'m1509',n:'M1509',d:'두산 · 가반 15 kg',t:'arm'},
+  {id:'a0509',n:'A0509',d:'두산 · 소형 6축',t:'arm'},
+  {id:'mm',n:'R100 + M1013',d:'모바일 매니퓰레이터',t:'mm'},
+  {id:'ur5e',n:'UR5e',d:'공개 모델 · 6축',t:'arm',tag:['warn','라이선스']},
+  {id:'panda',n:'Franka Panda',d:'공개 모델 · 7축',t:'arm',tag:['warn','라이선스']},
+  {id:'so101',n:'SO-101',d:'교육용 · 실물 비교용',t:'arm'},
+  {id:'up',n:'내 로봇 올리기',d:'URDF / MJCF / USD',t:'up'},
+];
+const NAV_ROBOTS = [
+  {id:'r100',n:'R100',d:'두산 · 메카넘 · 전방향',t:'base',tag:['ok','추천']},
+  {id:'tb3',n:'TurtleBot3',d:'차동 구동 · 작고 가벼움',t:'small'},
+  {id:'amr',n:'오픈소스 AMR',d:'물류형 · 후보',t:'base',tag:['warn','후보']},
+  {id:'mm',n:'R100 + M1013',d:'주행 + 팔 작업',t:'mm'},
+  {id:'up',n:'내 로봇 올리기',d:'URDF + 라이다 위치',t:'up'},
+];
+function robotIcon(t){
+  const c='#4b5876', a='#2f6fed';
+  const arm=(x,y,s=1)=>`<rect x="${x-9*s}" y="${y-5*s}" width="${18*s}" height="${5*s}" rx="1.5" fill="${c}"/>
+    <path d="M${x} ${y-5*s} L${x} ${y-22*s} L${x+20*s} ${y-34*s} L${x+34*s} ${y-24*s}" stroke="${c}" stroke-width="${5*s}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="${x}" cy="${y-22*s}" r="${3.5*s}" fill="${a}"/><circle cx="${x+20*s}" cy="${y-34*s}" r="${3.5*s}" fill="${a}"/>
+    <path d="M${x+34*s} ${y-24*s} l${4*s} ${6*s} M${x+34*s} ${y-24*s} l${-2*s} ${7*s}" stroke="${c}" stroke-width="${2*s}"/>`;
+  const base=(x,y,w,h,lidar=true)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${c}"/>
+    <circle cx="${x+9}" cy="${y+h}" r="5" fill="#222"/><circle cx="${x+w-9}" cy="${y+h}" r="5" fill="#222"/>
+    ${lidar?`<rect x="${x+w/2-4}" y="${y-5}" width="8" height="5" rx="1" fill="${a}"/>`:''}`;
+  let g='';
+  if(t==='arm') g=arm(40,52);
+  if(t==='base') g=base(18,26,64,18);
+  if(t==='small') g=`<rect x="34" y="20" width="32" height="24" rx="10" fill="${c}"/><circle cx="38" cy="45" r="5" fill="#222"/><circle cx="62" cy="45" r="5" fill="#222"/><rect x="45" y="14" width="10" height="6" rx="2" fill="${a}"/>`;
+  if(t==='mm') g=base(14,34,60,14,false)+arm(36,34,.72);
+  if(t==='up') g=`<rect x="30" y="6" width="40" height="42" rx="8" fill="none" stroke="#9aa3b5" stroke-width="2" stroke-dasharray="5 4"/><path d="M50 17v20M40 27h20" stroke="${a}" stroke-width="3" stroke-linecap="round"/>`;
+  return `<svg viewBox="0 0 100 56">${g}</svg>`;
+}
+function strip(id,list,key){
+  return `<div class="stripwrap">
+    <button class="arrow l" onclick="document.getElementById('${id}').scrollBy({left:-372})">‹</button>
+    <div class="strip" id="${id}">${list.map(r=>`<button class="rb ${S[key]===r.id?'on':''}" onclick="S.${key}='${r.id}';render()">
+      ${r.tag?`<span class="tag ${r.tag[0]}">${r.tag[1]}</span>`:''}${robotIcon(r.t)}<b>${r.n}</b><span>${r.d}</span></button>`).join('')}</div>
+    <button class="arrow r" onclick="document.getElementById('${id}').scrollBy({left:372})">›</button></div>`;
+}
+
+/* ================= 2D 도면 (자율주행에서만 씀) 1 m = 10 px ================= */
+const EQ = [
+  {r:[4,4,22,2]},{r:[6,9,5,4]},{r:[14,9,5,4]},{r:[26,9,6,3]},
+  {r:[34,3,2,20]},{r:[38,3,2,20]},{r:[10,17,8,4],legs:true},
+];
+function mapSVG(o){
+  const s=10;
+  let g=`<svg viewBox="0 0 420 280" preserveAspectRatio="xMidYMid meet" style="background:#fbfbfc">`;
+  for(let x=0;x<=42;x+=2) g+=`<line x1="${x*s}" y1="0" x2="${x*s}" y2="280" stroke="#eef0f4"/>`;
+  for(let y=0;y<=28;y+=2) g+=`<line x1="0" y1="${y*s}" x2="420" y2="${y*s}" stroke="#eef0f4"/>`;
+  g+=`<rect x="2" y="2" width="416" height="276" fill="none" stroke="#3b4252" stroke-width="3"/>`;
+  EQ.forEach(e=>{ const [x,y,w,h]=e.r;
+    if(e.legs) [[x,y],[x+w-.4,y],[x,y+h-.4],[x+w-.4,y+h-.4]].forEach(([a,b])=>g+=`<rect x="${a*s}" y="${b*s}" width="4" height="4" fill="#111"/>`);
+    else g+=`<rect x="${x*s}" y="${y*s}" width="${w*s}" height="${h*s}" fill="none" stroke="#111" stroke-width="2"/>`;
+    if(o.twin) g+=`<rect x="${x*s}" y="${y*s}" width="${w*s}" height="${h*s}" fill="rgba(198,40,40,.22)" stroke="#c62828" stroke-dasharray="4 3"/>`;
+  });
+  g+=`<text x="140" y="${17*s-5}" font-size="10" fill="#6b7280" text-anchor="middle">장비 테이블</text>`;
+  const p=o.path.map(([x,y])=>`${x*s},${y*s}`).join(' ');
+  g+=`<polyline points="${p}" fill="none" stroke="${o.twin?'#15803d':'#2f6fed'}" stroke-width="3" stroke-dasharray="6 4" stroke-linejoin="round"/>`;
+  const [gx,gy]=o.path[o.path.length-1];
+  g+=`<text x="${gx*s}" y="${gy*s+6}" text-anchor="middle" font-size="18" fill="#c62828">★</text>`;
+  g+=`<circle id="bot" cx="${o.bot[0]*s}" cy="${o.bot[1]*s}" r="8" fill="#15803d" stroke="#fff" stroke-width="2"/>`;
+  return g+`</svg>`;
+}
+
+/* ================= 라우팅 ================= */
+function go(r){ if(r!=='list'&&!S.ws) r='list'; S.route=r; render(); }
+function render(){
+  document.querySelectorAll('.nav').forEach(b=>{ b.classList.toggle('on',b.dataset.r===S.route); b.disabled=b.dataset.r!=='list'&&!S.ws; });
+  const now=document.getElementById('wsNow');
+  if(S.ws){ now.style.display='block'; now.innerHTML=`<b>${S.ws.name}</b>환경 ${S.ws.ver} · 잠김`; } else now.style.display='none';
+  const keep={}; document.querySelectorAll('.strip').forEach(e=>keep[e.id]=e.scrollLeft);   // 가로 스크롤 위치 유지
+  document.getElementById('main').innerHTML=({list:vList,home:vHome,learn:vLearn,validate:vValidate,report:vReport})[S.route]();
+  document.querySelectorAll('.strip').forEach(e=>{ if(keep[e.id]!=null){ e.style.scrollBehavior='auto'; e.scrollLeft=keep[e.id]; e.style.scrollBehavior=''; } });
+  if(S.route==='validate'&&S.vStep===0) bindDrop('pdrop',onPolicyFile);
+  attach3D();
+  if(S.ai.open && S.ai.lastRoute!==S.route) drawAI();
+  aiBadge();
+}
+function crumb(t){ return `<div class="crumb"><a onclick="go('list')">워크스페이스</a> / <a onclick="go('home')">${S.ws.name}</a> / ${t}</div>`; }
+function head(t,sub,extra=''){ return `<div class="hd">${t==='워크스페이스'?'':crumb(t)}<div class="row" style="justify-content:space-between"><div><h1>${t==='개요'?S.ws.name:t}</h1><p class="sub">${sub}</p></div>${extra}</div></div>`; }
+
+/* ================= 1. 워크스페이스 목록 ================= */
+function vList(){
+  return head('워크스페이스','디지털트윈에서 Export한 공장 하나 = 워크스페이스 하나')+`<div class="page">
+  <div class="grid g3">
+    ${WS.map(w=>`<div class="card wscard" onclick="openWs('${w.id}')">
+      <div class="top"><div class="ic">▦</div><div><b style="font-size:15px">${w.name}</b> <span class="tag blue">환경 ${w.ver}</span><div class="meta">원본: ${w.twin}</div></div></div>
+      <div class="stats"><div><b>${w.parts.toLocaleString()}</b>부품</div><div><b>${w.size}</b>바닥</div><div><b>${w.date.slice(5)}</b>받아온 날</div></div>
+      <div style="font-size:12px;margin-top:2px">최근: ${w.last}</div></div>`).join('')}
+    <button class="card newcard" onclick="openImport()"><div style="font-size:30px">＋</div><b>워크스페이스 받아오기</b><span class="meta">Export .zip 끌어다 놓기</span></button>
+  </div></div>`;
+}
+function openWs(id){ S.ws=WS.find(w=>w.id===id); go('home'); }
+
+/* 받아오기 */
+const CHECKS=[['ok','압축 풀기','SimReady USD · MJCF · 배치 JSON · 메타데이터'],['ok','단위','m (미터)'],['ok','위쪽 축','Z-up'],['ok','부품 수','2,485개'],
+  ['ok','시맨틱 라벨','2,471 / 2,485'],['warn','충돌 형상','12개 부품에 없음'],['ok','깨진 참조','0개'],['ok','바닥 크기','42 × 28 m']];
+let impTimer=null;
+function openImport(){
+  document.getElementById('modal').classList.remove('hidden');
+  document.getElementById('mbox').innerHTML=`<h2 style="margin:0 0 2px;font-size:18px">워크스페이스 받아오기</h2><p class="sub" style="margin-bottom:14px">트윈 플랫폼에서 Export한 .zip을 놓으면 자동으로 검사합니다</p>
+    <div id="idrop" class="drop"><div class="ico">⇪</div><b>여기에 .zip 끌어다 놓기</b><div class="mini" style="margin:4px 0 10px">SimReady USD / MJCF / SDF + 배치 JSON + 메타데이터</div>
+      <button class="btn sm" onclick="startImport('factory_B_export_v1.zip')">예시 파일로 해 보기</button></div><div id="ichecks"></div>`;
+  bindDrop('idrop',f=>startImport(f.name));
+}
+function startImport(name){
+  document.getElementById('idrop').outerHTML=`<div class="note info">📦 <b>${name}</b> 검사 중…</div>`;
+  const box=document.getElementById('ichecks'); let i=0; clearInterval(impTimer);
+  impTimer=setInterval(()=>{
+    if(i<CHECKS.length){ const [st,k,v]=CHECKS[i++];
+      box.insertAdjacentHTML('beforeend',`<div class="check anim"><span class="st">${st==='ok'?'✅':'⚠️'}</span><b>${k}</b><span class="v">${v}</span>${st==='warn'?`<button class="btn sm" onclick="this.outerHTML='<span class=&quot;tag ok&quot;>박스 충돌 12개 생성됨</span>'">자동으로 박스 충돌 만들기</button>`:''}</div>`);
+    }else{ clearInterval(impTimer);
+      box.insertAdjacentHTML('beforeend',`<div class="note ok" style="margin:12px 0">통과 (경고 1건)</div>
+        <div class="row"><input type="text" id="wsName" value="B동 신규 라인" style="flex:1"><button class="btn pri" onclick="createWs()">이걸로 시작</button></div>
+        <div class="mini" style="margin-top:6px">"이걸로 시작"을 누르면 이 시점의 환경이 <b>v1으로 잠깁니다.</b> 이후 학습·검증 결과마다 이 버전이 기록됩니다.</div>`);
+    }},300);
+}
+function createWs(){
+  const w={id:'n'+Date.now(),name:document.getElementById('wsName').value||'새 워크스페이스',twin:'factory_B_export_v1.zip',date:'2026-12-02',ver:'v1',hash:'c07e52',parts:2485,size:'42 × 28 m',last:'방금 만듦'};
+  WS.unshift(w); S.ws=w; closeModal(); go('home');
+}
+function closeModal(){ clearInterval(impTimer); document.getElementById('modal').classList.add('hidden'); document.getElementById('mbox').classList.remove('wide'); }
+
+/* ================= 2. 개요 ================= */
+function vHome(){
+  const w=S.ws;
+  return head('개요','원본 트윈: '+w.twin)+`<div class="page">
+  <div class="lock">🔒 <b>환경 ${w.ver}</b><span class="mini">잠김 · 해시 ${w.hash} · 받아온 날 ${w.date} · 학습·검증 결과마다 이 버전이 같이 기록됩니다</span></div>
+  <div class="grid g2">
+    <button class="big" onclick="go('learn')"><span class="ico">◎</span><div><b>학습</b><span>로봇을 골라 이 공장에서 팔 작업이나 자율주행을 배운다</span></div><span class="go">→</span></button>
+    <button class="big" onclick="go('validate')"><span class="ico">✓</span><div><b>검증</b><span>내 학습 결과나 외부 정책을 끌어다 놓고 성공률을 잰다</span></div><span class="go">→</span></button>
+  </div>
+  <div class="grid g3">
+    <div class="card"><h3>환경 정보</h3>
+      <div class="li"><span>부품</span><span class="v">${w.parts.toLocaleString()}개</span></div>
+      <div class="li"><span>바닥 크기</span><span class="v">${w.size}</span></div>
+      <div class="li"><span>단위 · 위쪽 축</span><span class="v">m · Z-up</span></div>
+      <div class="li"><span>받아올 때 검사</span><span class="v"><span class="tag ok">통과</span> <span class="tag">경고 1 → 해결</span></span></div></div>
+    <div class="card"><h3>배치 레이어 <span class="r mini">원본은 그대로, 바꾼 건 레이어로</span></h3>
+      <div class="li"><span class="tag blue">학습용</span><span>원본</span><span class="v mini">잠김</span></div>
+      <div class="li"><span class="tag warn">검증 A</span><span>설비 이동</span><span class="v mini">가공기 2 → 6 m 옆</span></div>
+      <div class="li"><span class="tag warn">검증 B</span><span>장애물 추가</span><span class="v mini">상자 4개</span></div>
+      <div class="li"><button class="btn sm">＋ 레이어 추가</button></div></div>
+    <div class="card"><h3>로봇용 꾸러미 <span class="r mini">트윈에서 자동 생성</span></h3>
+      <div class="li"><span>✅</span><span>트윈 장애물 지도</span><span class="v mini">높이 0.05~1.8 m</span></div>
+      <div class="li"><span>✅</span><span>작업 지점</span><span class="v mini">S1~S4 (4곳)</span></div>
+      <div class="li"><span>✅</span><span>충돌 형상 (SimReady)</span><span class="v mini">2,485개</span></div>
+      <div class="li"><span>⬜</span><span>깊이 센서 잡음 모델</span><span class="v"><button class="btn sm">만들기</button></span></div></div>
+  </div>
+  <div class="card"><h3>최근 기록</h3>
+    <table><tr><th>종류</th><th>내용</th><th>환경</th><th>결과</th><th>날짜</th></tr>
+    <tr class="click" onclick="S.reportReady=true;go('report')"><td><span class="tag blue">검증</span></td><td>customer_reach_v2.onnx · M1013 정렬</td><td>${w.ver}</td><td>MuJoCo 95% · Isaac 31% <span class="mini">→ 리포트</span></td><td>12-01</td></tr>
+    <tr><td><span class="tag">학습</span></td><td>M1013 정렬 · 강화학습 (SAC)</td><td>${w.ver}</td><td>성공률 99%</td><td>11-29</td></tr>
+    <tr><td><span class="tag">자율주행</span></td><td>R100 · SLAM 지도 + 트윈 장애물 지도</td><td>${w.ver}</td><td>주행 5/5</td><td>11-27</td></tr></table></div>
+  </div>`;
+}
+
+/* ================= 3. 학습 ================= */
+function opt(key,val,title,desc){ return `<button class="opt ${S[key]===val?'on':''}" onclick="S.${key}='${val}';render()"><b>${title}</b><span>${desc}</span></button>`; }
+function vLearn(){
+  const tabs=`<div class="tabs"><button class="${S.learnTab==='arm'?'on':''}" onclick="S.learnTab='arm';render()">팔 작업</button><button class="${S.learnTab==='nav'?'on':''}" onclick="S.learnTab='nav';render()">자율주행</button></div>`;
+  return `<div class="hd">${crumb('학습')}<h1>학습</h1>${tabs}</div>`+(S.learnTab==='arm'?vLearnArm():vLearnNav());
+}
+function vLearnArm(){
+  const done=S.training>=100, rb=ARM_ROBOTS.find(r=>r.id===S.robot);
+  return `<div class="page">
+  <div class="card"><h3>① 로봇 고르기 <span class="r mini">← 옆으로 넘겨서 더 보기 →</span></h3>${strip('armStrip',ARM_ROBOTS,'robot')}</div>
+  <div class="grid g4 fill">
+    <div class="card col"><h3>② 어디에 놓을까</h3><div class="stack">
+      ${opt('place','mesh','트윈의 로봇 자리에','관절 없는 메시를 숨기고 같은 위치에 진짜 모델')}
+      ${opt('place','bench','작업대 위','S3 작업대에 고정')}
+      ${opt('place','floor','바닥에 직접','원하는 위치를 찍어서')}</div></div>
+    ${taskCard()}
+    <div class="card col"><h3>④ 학습 방식</h3><div class="stack">
+      ${opt('method','rl','강화학습','보상으로 · GPU 병렬 (Isaac Lab)')}
+      ${opt('method','il','모방학습 (ACT)','웹 화면에서 키보드로 시연 녹화')}
+      ${opt('method','data','합성 데이터','정답 라벨 붙은 이미지 생성')}</div>${S.method!=='data'?demoBox():''}</div>
+    <div class="card col"><h3>⑤ 실행 ${S.training?(done?'<span class="tag ok">완료</span>':'<span class="tag blue">진행 중</span>'):''}</h3>
+      <div class="opts" style="display:flex;gap:6px;flex-wrap:wrap">
+        ${[['local','내 PC'],['runpod','RunPod 클라우드'],['onprem','사내 GPU 서버']].map(([k,t])=>`<button class="chip ${S.where===k?'on':''}" onclick="S.where='${k}';render()">${t}</button>`).join('')}</div>
+      <div class="mini" style="margin:8px 0 4px">${S.where==='local'
+        ?'RTX 4060 8 GB · 병렬 64대까지 · 작게 시험해 보기용'
+        :`GPU <select onchange="S.gpu=this.value;render()">${Object.keys(GPUS).map(g=>`<option ${S.gpu===g?'selected':''}>${g}</option>`).join('')}</select> · ${GPUS[S.gpu].env}대 병렬 · 예상 ${GPUS[S.gpu].min}분 · 약 $${GPUS[S.gpu].cost} <span class="tag">예시</span>`}</div>
+      <div class="svgfill">${trainChart()}</div>
+      <div class="bar" style="margin:6px 0 10px"><i style="width:${S.training}%"></i></div>
+      ${done?`<button class="btn pri" onclick="pickMine();go('validate')">이 결과로 검증하러 가기 →</button>`
+        :S.where==='local'?`<button class="btn pri" ${S.training?'disabled':''} onclick="startTrain()">내 PC에서 학습 시작</button>`
+        :`<button class="btn pri" ${S.training?'disabled':''} onclick="openSetup()">셋업 파일 만들고 실행 →</button>`}</div>
+  </div></div>`;
+}
+function curve(n){ const a=[]; for(let i=0;i<=n;i++){const t=i/100; a.push(Math.max(0,Math.min(99,100/(1+Math.exp(-9*(t-.38)))-3+Math.sin(i*1.7)*2.5)));} return a; }
+function trainChart(){
+  const c=curve(S.training), pts=c.map((v,i)=>`${42+i*3.48},${150-v*1.3}`).join(' ');
+  return `<svg viewBox="0 0 400 175" preserveAspectRatio="xMidYMid meet">
+    ${[0,50,100].map(v=>`<line x1="42" x2="390" y1="${150-v*1.3}" y2="${150-v*1.3}" stroke="#eef0f4"/><text x="36" y="${154-v*1.3}" font-size="10" text-anchor="end" fill="#6b7280">${v}%</text>`).join('')}
+    ${S.training?`<polyline points="${pts}" fill="none" stroke="#2f6fed" stroke-width="2.5"/><text x="390" y="20" font-size="13" text-anchor="end" font-weight="700" fill="#1c2230">성공률 ${c[c.length-1].toFixed(0)}%</text>`
+      :`<text x="210" y="90" font-size="12" text-anchor="middle" fill="#9aa3b5">학습을 시작하면 성공률 그래프가 그려집니다</text>`}
+    <text x="390" y="170" font-size="10" text-anchor="end" fill="#6b7280">학습 스텝 →</text></svg>`;
+}
+function startTrain(){ S.training=1; clearInterval(S.trainTimer);
+  S.trainTimer=setInterval(()=>{ S.training=Math.min(100,S.training+2); if(S.route==='learn'&&S.learnTab==='arm')render(); if(S.training>=100)clearInterval(S.trainTimer); },90); render(); }
+S.myPol=[['M1013 정렬 · 강화학습 (SAC)','v3','99%'],['M1013 정렬 · ACT','v3','88%'],['M1013 끼우기 · 강화학습','v3','82%']];
+function pickMine(){
+  const rb=(ARM_ROBOTS.find(r=>r.id===S.robot)||{}).n||S.robot, m={rl:'강화학습',il:'모방학습 (ACT)',data:'합성 데이터'}[S.method];
+  const name=`${rb} ${S.tdef.n} · ${m} (방금 · ${JOB})`;
+  if(!S.myPol.some(x=>x[0]===name)) S.myPol.unshift([name,S.ws?S.ws.ver:'v3','97%']);
+  S.vStep=0; S.policy={name,mine:true};
+}
+
+/* 자율주행 */
+const NAV_START=[3,24], NAV_GOAL=[22,14];
+const PATH_LIDAR=[NAV_START,[13,19.5],NAV_GOAL], PATH_TWIN=[NAV_START,[9,23.5],[19.5,23.5],NAV_GOAL];
+function vLearnNav(){
+  const st=S.navResult;
+  return `<div class="page">
+  <div class="card"><h3>① 이동 로봇 고르기 <span class="r mini">← 옆으로 넘겨서 더 보기 →</span></h3>${strip('navStrip',NAV_ROBOTS,'navRobot')}</div>
+  <div class="grid fill" style="grid-template-columns:minmax(320px,1fr) 2fr">
+    <div class="col" style="gap:12px">
+      <div class="card"><h3>② 환경</h3><div class="grid g2">
+        <button class="opt on"><b>이 워크스페이스</b><span>${S.ws.name}</span></button>
+        <button class="opt"><b>빈 방부터 배치</b><span>10 × 10 m 편집기</span></button></div></div>
+      <div class="card fill"><h3>③ 단계</h3>
+        <div class="check"><span class="st">✅</span><b>지도 만들기 (SLAM)</b><span class="v">한 바퀴 · 정밀도 99%</span></div>
+        <div class="check"><span class="st">${S.twinMap?'✅':'⬜'}</span><b>트윈 장애물 지도</b><span class="v"><label><input type="checkbox" ${S.twinMap?'checked':''} onchange="S.twinMap=this.checked;S.navResult=null;render()"> 켜기</label></span></div>
+        <div class="check"><span class="st">${st?'✅':'⬜'}</span><b>목표 찍고 주행 (Nav2)</b><span class="v"><button class="btn sm pri" onclick="runNav()">주행 시작</button></span></div>
+        <div class="check"><span class="st">⬜</span><b>작업 지점 정밀 정차</b><span class="v">트윈 ICP · ≤ 0.8 cm</span></div>
+        <div class="check"><span class="st">⬜</span><b>학습된 주행 정책</b><span class="v">나중에</span></div></div>
+    </div>
+    <div class="card col"><h3>${S.twinMap?'라이다 지도 + 트윈 장애물 지도':'라이다 지도만'}
+      <span class="r legend"><span><i style="background:#111"></i>라이다가 본 것 (높이 0.32 m)</span>${S.twinMap?'<span><i style="background:rgba(198,40,40,.45)"></i>트윈 메시 (0.05~1.8 m)</span>':''}</span></h3>
+      <div class="svgfill" id="navmap">${mapSVG({twin:S.twinMap,path:S.twinMap?PATH_TWIN:PATH_LIDAR,bot:NAV_START})}</div>
+      <div id="navres" style="margin-top:10px">${navResHTML()}</div></div>
+  </div></div>`;
+}
+function navResHTML(){
+  if(!S.navResult) return `<div class="note info">라이다는 장비 테이블의 <b>다리 4개만</b> 봅니다. 트윈 장애물 지도를 켜고 끄며 주행해 보세요.</div>`;
+  return S.navResult==='stuck'
+    ? `<div class="note bad">❌ 장비 테이블 밑으로 들어가다 갇힘 — 라이다 높이에서는 다리 사이가 비어 보였습니다. (실제 기록: 4/5 성공)</div>`
+    : `<div class="note ok">✅ 도착 · 오차 3.1 cm — 트윈 메시로 테이블 상판까지 장애물로 넣어 돌아갔습니다. (실제 기록: 5/5 성공)</div>`;
+}
+function runNav(){
+  S.navResult=null; render();
+  const pts=S.twinMap?PATH_TWIN:PATH_LIDAR.slice(0,2), segs=[];
+  for(let i=1;i<pts.length;i++) segs.push(Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+  let t=0; cancelAnimationFrame(S.navAnim);
+  const step=()=>{ t+=0.12; let d=t,i=0; while(i<segs.length&&d>segs[i]){d-=segs[i];i++;}
+    const bot=document.getElementById('bot'); if(!bot) return;
+    if(i>=segs.length){ S.navResult=S.twinMap?'ok':'stuck'; document.getElementById('navres').innerHTML=navResHTML(); if(!S.twinMap) bot.setAttribute('fill','#c62828'); return; }
+    const f=d/segs[i]; bot.setAttribute('cx',(pts[i][0]+(pts[i+1][0]-pts[i][0])*f)*10); bot.setAttribute('cy',(pts[i][1]+(pts[i+1][1]-pts[i][1])*f)*10);
+    S.navAnim=requestAnimationFrame(step); };
+  S.navAnim=requestAnimationFrame(step);
+}
+
+/* ================= 4. 검증 ================= */
+const VSTEPS=['정책 가져오기','매니페스트','어댑터 연결','시험 실행','검증 실행'];
+function vValidate(){
+  return head('검증','정책이 이 공장에서 되는지, 학습 때 못 본 배치에서도 되는지 잽니다')+`<div class="page">
+  <div class="stepper">${VSTEPS.map((t,i)=>`<div class="${i===S.vStep?'on':i<S.vStep?'done':''}">${i+1}. ${t}</div>`).join('')}</div>
+  ${[vPolicy,vManifest,vAdapter,vTrial,vRun][S.vStep]()}</div>`;
+}
+function navBtns(nextOk=true){
+  return `<div class="actions"><button class="btn" onclick="S.vStep--;render()">← 이전</button><button class="btn pri" ${nextOk?'':'disabled'} onclick="S.vStep++;render()">다음 →</button></div>`;
+}
+function vPolicy(){
+  return `<div class="grid g2 fill">
+    <div class="card"><h3>내 학습 결과</h3>
+      <table>${S.myPol.map(([n,v,r])=>
+        `<tr class="click" onclick="S.policy={name:'${n}',mine:true};render()"><td>${S.policy&&S.policy.name===n?'🔘':'⚪'} ${n}</td><td class="mini">환경 ${v}</td><td>${r}</td></tr>`).join('')}</table>
+      <div class="mini" style="margin-top:8px">내 학습은 매니페스트·어댑터가 이미 있어서 바로 검증 설정으로 갑니다.</div></div>
+    <div class="card col"><h3>외부 정책 끌어다 놓기</h3>
+      <div id="pdrop" class="drop"><div class="ico">⇪</div><b>정책 파일을 여기에</b><div class="mini" style="margin:4px 0 10px">ONNX · TorchScript · (주행) Docker 이미지 + policy.yaml</div>
+        <button class="btn sm" onclick="onPolicyFile({name:'customer_reach_v2.onnx'})">예시 파일로 해 보기</button></div>
+      <div id="pmsg" style="margin-top:10px">${S.policy&&!S.policy.mine?`<div class="note ok">📄 <b>${S.policy.name}</b> · 입력 <code>obs [1, 21]</code> · 출력 <code>action [1, 3]</code> 읽음</div>`:''}</div></div>
+  </div>
+  <div class="actions"><span></span><button class="btn pri" ${S.policy?'':'disabled'} onclick="S.vStep=S.policy.mine?4:1;render()">다음 →</button></div>`;
+}
+function onPolicyFile(f){
+  if(/\.(pt|pth|pkl)$/i.test(f.name)){ document.getElementById('pmsg').innerHTML=`<div class="note bad">⛔ <b>${f.name}</b>: PyTorch pickle 파일은 열 때 안의 코드가 실행될 수 있어 받지 않습니다. ONNX나 TorchScript로 내보내 주세요.</div>`; return; }
+  S.policy={name:f.name}; S.wiz={}; S.deg2rad=false; S.trial=null; render();
+}
+const WIZ=[['robot','어떤 로봇용 정책인가요?',['M1013 (고정 팔)','R100 + M1013','기타']],['action','행동(출력)은 무엇인가요?',['툴 끝 이동량','관절 각도','관절 속도']],
+  ['rate','몇 Hz로 돌아가나요?',['10 Hz','30 Hz','50 Hz']],['frame','위치 값의 기준 좌표는?',['로봇 base','월드(공장)']]];
+function vManifest(){
+  const w=S.wiz, all=WIZ.every(([k])=>w[k]), y=v=>v?v:'<span class="miss">??? (빠짐)</span>';
+  const act=w.action==='툴 끝 이동량'?'tcp_delta':w.action==='관절 각도'?'joint_pos':w.action==='관절 속도'?'joint_vel':null;
+  return `<div class="note warn">⚠️ <b>policy.yaml이 없습니다.</b> 정책 파일만으로는 관측·행동·주기를 알 수 없어요. 질문에 답하면 오른쪽 매니페스트가 채워집니다.</div>
+  <div class="grid g2 fill">
+    <div class="card">${WIZ.map(([k,q,os])=>`<div class="q"><label>${q}</label><div class="opts">${os.map(o=>`<button class="chip ${w[k]===o?'on':''}" onclick="S.wiz.${k}='${o}';render()">${o}</button>`).join('')}</div></div>`).join('')}
+      <div class="mini">ONNX에서 자동으로 읽은 것: 입력 크기 21, 출력 크기 3</div></div>
+    <pre class="yaml">robot: ${y(w.robot&&(w.robot.startsWith('M1013')?'m1013':w.robot.startsWith('R100')?'r100_m1013':'custom'))}
+policy: ${S.policy?S.policy.name:''}
+rate_hz: ${y(w.rate&&parseInt(w.rate))}
+observation:   <span style="color:#7d8aa6"># 크기 21 = 아래 합 (어댑터에서 확인)</span>
+  - {name: joint_pos, size: 6}
+  - {name: joint_vel, size: 6}
+  - {name: tool_tip,  size: 3, frame: ${y(w.frame&&(w.frame==='로봇 base'?'base_link':'world'))}}
+  - {name: goal,      size: 3}
+  - {name: goal_minus_tip, size: 3}
+action: {type: ${y(act)}, size: 3}
+controller: {type: ${y(act&&(act==='tcp_delta'?'dls_ik':'joint_pd'))}}</pre>
+  </div>${navBtns(all)}`;
+}
+function vAdapter(){
+  const rows=[['qpos',6,'joint_pos','rad',S.deg2rad?'deg → rad':'—',S.deg2rad],['qvel',6,'joint_vel','rad/s',S.deg2rad?'deg/s → rad/s':'—',S.deg2rad],
+    ['ee_pos',3,'tool_tip','m','mm → m',1],['target',3,'goal','m','mm → m',1],['delta',3,'goal_minus_tip','m','mm → m',1],['action',3,'tcp_delta','m','× 0.02',1]];
+  return `<div class="grid fill" style="grid-template-columns:1.6fr 1fr">
+    <div class="card"><h3>고객 쪽 ↔ 우리 쪽 <span class="tag blue">자동 초안</span></h3>
+      <table><tr><th>고객 이름</th><th>크기</th><th></th><th>우리 이름</th><th>단위</th><th>변환</th><th></th></tr>
+      ${rows.map(([a,n,b,u,c,s])=>`<tr><td><code>${a}</code></td><td>${n}</td><td>→</td><td><code>${b}</code></td><td>${u}</td><td>${c}</td><td>${s?'<span class="tag ok">확인</span>':'<span class="tag warn">확인 필요</span>'}</td></tr>`).join('')}</table>
+      <div class="mini" style="margin-top:8px">관절 순서: 고객 [J1 … J6] = 우리 [joint_1 … joint_6] ✓ · 주기 30 Hz → 우리 10 Hz로 맞춤</div></div>
+    <div class="stack">
+      ${S.deg2rad?`<div class="note ok">✅ qpos·qvel에 deg → rad 변환을 넣었습니다.</div>`
+        :`<div class="note warn">⚠️ <b>qpos 값 범위가 −172 ~ 168</b>입니다. rad라면 ±6.3을 넘을 수 없어요. <b>deg</b> 같습니다.<div style="margin-top:8px"><button class="btn sm pri" onclick="S.deg2rad=true;render()">rad로 변환하기</button></div></div>`}
+      <div class="note info">고객 원본 파일은 <b>읽기 전용</b>으로 보관합니다 (해시 기록). 변환은 <code>adapter.yaml v1</code>에만 담깁니다.</div></div>
+  </div>${navBtns(S.deg2rad)}`;
+}
+const TRIAL=[['입력 크기','21 = 21'],['출력 크기','3 = 3'],['값 범위','관절각 −3.0 ~ 2.9 rad · 정상'],['10스텝 실행','평균 추론 1.8 ms'],['행동 크기','최대 1.9 cm/스텝 · 정상']];
+function vTrial(){
+  return `<div class="card fill"><h3>시험 실행 1회 <span class="mini" style="font-weight:400">— 본 검증 전에 크기·값 범위가 이상하지 않은지 봅니다</span></h3>
+    <div id="trial">${S.trial==='done'?TRIAL.map(([k,v])=>`<div class="check"><span class="st">✅</span><b>${k}</b><span class="v">${v}</span></div>`).join(''):''}</div>
+    ${S.trial?'':`<button class="btn pri" onclick="runTrial()">시험 실행</button>`}
+    ${S.trial==='done'?`<div class="note ok" style="margin-top:10px">통과. 본 검증을 설정하세요.</div>`:''}</div>${navBtns(S.trial==='done')}`;
+}
+function runTrial(){
+  S.trial='run'; render(); let i=0;
+  const t=setInterval(()=>{ const el=document.getElementById('trial'); if(!el){clearInterval(t);return;}
+    if(i<TRIAL.length){ el.insertAdjacentHTML('beforeend',`<div class="check anim"><span class="st">✅</span><b>${TRIAL[i][0]}</b><span class="v">${TRIAL[i][1]}</span></div>`); i++; }
+    else { clearInterval(t); S.trial='done'; render(); } },330);
+}
+const SCEN={base:'원본 (학습용 배치)',A:'검증 A · 설비 이동',B:'검증 B · 장애물 추가'};
+function vRun(){
+  const jobs=runJobs();
+  return `<div class="grid fill" style="grid-template-columns:1fr 1fr 1.4fr">
+    <div class="card"><h3>시나리오</h3>
+      ${Object.entries(SCEN).map(([k,t])=>`<label class="check"><input type="checkbox" ${S.scen[k]?'checked':''} onchange="S.scen.${k}=this.checked;render()"> <b>${t}</b><span class="v">${k==='base'?'학습 때 본 배치':'못 본 배치'}</span></label>`).join('')}
+      <div class="note info" style="margin-top:10px">학습용 배치에서만 재면 "외운 것"과 구분이 안 됩니다. 검증용 배치를 같이 돌리세요.</div></div>
+    <div class="card"><h3>설정</h3>
+      <div class="q"><label>엔진 (sim-to-sim 비교)</label><label style="display:inline;font-weight:400"><input type="checkbox" ${S.engines.mj?'checked':''} onchange="S.engines.mj=this.checked;render()"> MuJoCo</label> &nbsp; <label style="display:inline;font-weight:400"><input type="checkbox" ${S.engines.is?'checked':''} onchange="S.engines.is=this.checked;render()"> Isaac Sim</label></div>
+      <div class="q"><label>반복 횟수</label><input type="number" value="${S.reps}" onchange="S.reps=+this.value;render()" style="width:80px"> 회 / 시나리오</div>
+      <div class="q"><label>무작위</label><span class="mini">시작 자세 ±5° · 목표 위치 ±3 cm · 깊이 센서 잡음 켬</span></div>
+      <div class="mini">정책: <b>${S.policy?S.policy.name:'-'}</b><br>환경 ${S.ws.ver} · 총 <b>${jobs.length*S.reps}</b>회</div></div>
+    <div class="card"><h3>실행</h3>
+      ${jobs.map(([e,k])=>{const p=S.run?S.run[e+k]||0:0;return `<div class="row" style="margin:7px 0"><span style="width:190px;font-size:13px">${e==='mj'?'MuJoCo':'Isaac'} · ${SCEN[k]}</span><div class="bar" style="flex:1"><i style="width:${p}%;background:${e==='mj'?'var(--mj)':'var(--is)'}"></i></div><span class="mini" style="width:56px;text-align:right">${Math.round(p*S.reps/100)}/${S.reps}</span></div>`}).join('')}</div>
+  </div>
+  <div class="actions"><button class="btn" onclick="S.vStep=S.policy&&S.policy.mine?0:3;render()">← 이전</button>
+    ${S.reportReady&&S.run?`<button class="btn pri" onclick="go('report')">리포트 보기 →</button>`:`<button class="btn pri" ${S.run||!jobs.length?'disabled':''} onclick="startRun()">검증 실행</button>`}</div>`;
+}
+function runJobs(){ const j=[]; ['mj','is'].forEach(e=>{ if(S.engines[e]) Object.keys(SCEN).forEach(k=>{ if(S.scen[k]) j.push([e,k]); }); }); return j; }
+function startRun(){
+  S.run={}; S.reportReady=false; S.damping=false; const jobs=runJobs(); clearInterval(S.runTimer);
+  S.runTimer=setInterval(()=>{ let all=true;
+    jobs.forEach(([e,k],i)=>{ const v=S.run[e+k]||0; if(v<100){all=false; S.run[e+k]=Math.min(100,v+(3+i%3)*1.6);} });
+    if(all){clearInterval(S.runTimer); S.reportReady=true;} if(S.route==='validate')render(); },80); render();
+}
+
+/* ================= 5. 리포트 ================= */
+function rates(){ return {mj:{base:99,A:95,B:91}, is:S.damping?{base:98,A:94,B:89}:{base:34,A:31,B:28}}; }
+function vReport(){
+  if(S.reportReady && S.repTab==='3d') return vReport3D();
+  return vReportSum();
+}
+function repTabs(){ return `<div class="tabs" style="margin:-4px 0 10px;flex:0 0 auto"><button class="${S.repTab==='sum'?'on':''}" onclick="S.repTab='sum';render()">요약</button><button class="${S.repTab==='3d'?'on':''}" onclick="S.repTab='3d';render()">3D 재생 <span class="tag blue">트윈 위에서</span></button></div>`; }
+function vReportSum(){
+  if(!S.reportReady) return head('리포트','')+`<div class="card"><p>아직 검증을 돌리지 않았습니다.</p><button class="btn pri" onclick="go('validate')">검증하러 가기</button></div>`;
+  const R=rates(), keys=Object.keys(SCEN), avg=e=>Math.round(keys.reduce((a,k)=>a+R[e][k],0)/keys.length);
+  const pol=S.policy?S.policy.name:'customer_reach_v2.onnx';
+  let bars=`<svg viewBox="0 0 560 220" preserveAspectRatio="xMidYMid meet">`;
+  [0,25,50,75,100].forEach(v=>bars+=`<line x1="40" x2="550" y1="${190-v*1.65}" y2="${190-v*1.65}" stroke="#eef0f4"/><text x="34" y="${194-v*1.65}" text-anchor="end" font-size="10" fill="#6b7280">${v}%</text>`);
+  keys.forEach((k,i)=>{ const x=70+i*165;
+    [['mj','#2f6fed'],['is','#7c4dcc']].forEach(([e,c],j)=>{ const v=R[e][k],h=v*1.65;
+      bars+=`<rect x="${x+j*52}" y="${190-h}" width="44" height="${h}" rx="3" fill="${c}"/><text x="${x+j*52+22}" y="${185-h}" text-anchor="middle" font-size="11" font-weight="600" fill="#1c2230">${v}%</text>`; });
+    bars+=`<text x="${x+48}" y="210" text-anchor="middle" font-size="11" fill="#4b5563">${SCEN[k]}</text>`; });
+  bars+=`</svg>`;
+  const hm=[38,31,16,8,4,2,1,0], hi=S.damping?[35,32,17,9,4,2,1,0]:[6,9,12,14,15,16,15,13];
+  let hist=`<svg viewBox="0 0 400 175" preserveAspectRatio="xMidYMid meet">`;
+  hm.forEach((v,i)=>{ const x=30+i*45; hist+=`<rect x="${x}" y="${145-v*3}" width="19" height="${v*3}" fill="#2f6fed"/><rect x="${x+20}" y="${145-hi[i]*3}" width="19" height="${hi[i]*3}" fill="#7c4dcc"/><text x="${x+20}" y="160" text-anchor="middle" font-size="10" fill="#6b7280">${(i*0.5).toFixed(1)}</text>`; });
+  hist+=`<line x1="117" x2="117" y1="12" y2="147" stroke="#c62828" stroke-dasharray="3 3"/><text x="121" y="20" font-size="10" fill="#c62828">성공 기준 1 cm</text><text x="390" y="173" text-anchor="end" font-size="10" fill="#6b7280">위치 오차 (cm)</text></svg>`;
+  const fails=S.damping?[['#41','Isaac','검증 B','장애물 옆 접근 실패 · 1.7 cm'],['#77','MuJoCo','검증 B','시간 초과 · 8.4 s'],['#93','Isaac','검증 A','시간 초과 · 8.1 s']]
+    :[['#17','Isaac','원본','진동하며 목표 지나침 · 3.4 cm'],['#52','Isaac','검증 A','진동 · 2.8 cm'],['#88','MuJoCo','검증 B','시간 초과 · 8.4 s']];
+  const extra=`<div class="row no-print"><button class="btn" onclick="window.print()">PDF 내보내기</button><button class="btn">공유 링크</button></div>`;
+  return head('리포트',`${pol} · M1013 정렬 · ${S.ws.name}`,extra)+repTabs()+`<div class="page">
+  <div class="grid g4">
+    <div class="card kpi"><span>MuJoCo 평균 성공률</span><b style="color:var(--mj)">${avg('mj')}%</b></div>
+    <div class="card kpi"><span>Isaac 평균 성공률</span><b style="color:var(--is)">${avg('is')}%</b></div>
+    <div class="card kpi"><span>평균 위치 오차 (MuJoCo / Isaac)</span><b>0.4 / ${S.damping?'0.5':'2.3'} cm</b></div>
+    <div class="card kpi"><span>총 실행</span><b>${keys.length*2*S.reps}회</b></div>
+  </div>
+  ${S.damping?`<div class="note ok">✅ 감쇠를 맞춰 다시 돌렸습니다: Isaac 평균 ${avg('is')}%. 두 엔진 결과가 비슷해져서 이 결과를 믿을 근거가 생겼습니다.</div>`
+  :`<div class="note warn row">💡<div><b>의심 원인:</b> 같은 정책인데 MuJoCo ${avg('mj')}% vs Isaac ${avg('is')}%. 배치와 상관없이 Isaac만 낮고 팔이 목표 근처에서 진동합니다 → <b>제어기 게인·감쇠 차이</b> 의심 (매니페스트의 <code>damping_ratio: 2.5</code>가 Isaac에 적용 안 됨)</div>
+    <button class="btn sm pri no-print" style="flex-shrink:0" onclick="S.damping=true;render()">감쇠 맞춰서 다시 실행</button></div>`}
+  <div class="grid fill" style="grid-template-columns:1.4fr 1fr">
+    <div class="card col"><h3>시나리오별 성공률 <span class="r legend"><span><i style="background:#2f6fed"></i>MuJoCo</span><span><i style="background:#7c4dcc"></i>Isaac Sim</span></span></h3>
+      <div class="svgfill">${bars}</div><div class="mini">학습용 → 검증용 배치로 가도 크게 무너지지 않음 = 배치를 외운 건 아님</div></div>
+    <div class="card col"><h3>오차 분포</h3><div class="svgfill">${hist}</div></div>
+  </div>
+  <div class="grid" style="grid-template-columns:1.4fr 1fr">
+    <div class="card"><h3>실패 회차 <span class="r mini">누르면 3D로 재생</span></h3><div class="grid g3">
+      ${fails.map(([n,e,s,d])=>`<div class="clip" style="cursor:pointer" onclick="show3D('${n}')"><div class="v">▶</div><p><b>회차 ${n}</b> · ${e} · ${s}<br><span class="mini">${d}</span></p></div>`).join('')}</div></div>
+    <div class="card"><h3>재현 정보</h3>
+      <div class="mini" style="line-height:1.75">환경 <b>${S.ws.name} ${S.ws.ver}</b> · 해시 ${S.ws.hash}<br>정책 sha256 3e9d…a71c · 매니페스트 마법사 작성<br>어댑터 v1 (deg→rad, mm→m) · MuJoCo 3.2 / Isaac Sim 6.2${S.damping?' · 감쇠 2.5':''}</div></div>
+  </div></div>`;
+}
+
+/* ================= GPU 실행: 셋업 꾸러미 (RunPod / 사내 서버) ================= */
+const GPUS={
+  'L40S 48GB':{id:'NVIDIA L40S',env:2048,min:40,cost:'1'},
+  'RTX 4090 24GB':{id:'NVIDIA GeForce RTX 4090',env:1024,min:70,cost:'0.8'},
+  'A100 80GB':{id:'NVIDIA A100 80GB PCIe',env:4096,min:25,cost:'1.2'},
+};
+const JOB='j-1202-01';
+const METHOD={rl:['ppo','강화학습 (병렬)','isaaclab'],il:['act','모방학습 (시연 30개 필요)','lerobot'],data:['replicator','합성 데이터 생성','isaacsim']};
+const STAGES=['Pod 만들기','이미지 받기','학습','Export','받아오기'];
+function setupFiles(){
+  const g=GPUS[S.gpu], m=METHOD[S.method], rb=ARM_ROBOTS.find(r=>r.id===S.robot), c=t=>`<span class="c">${t}</span>`, srv=S.where==='onprem';
+  const launch = srv
+? `${c('#!/usr/bin/env bash')}
+${c('# DT Robot Platform · 학습 셋업 (자동 생성) · job '+JOB)}
+${c('# 사내 GPU 서버에서 한 줄로 실행')}
+set -euo pipefail
+
+${c('# 우리 이미지: Isaac Lab · MuJoCo · LeRobot이 미리 깔려 있음 (설치 20분 → 0분)')}
+docker run --rm --gpus all \\
+  -e DTP_JOB=${JOB} \\
+  -e DTP_TOKEN=&lt;이 작업 전용 1회용 토큰&gt; \\
+  registry.example.com/dtp/train:1.0
+
+${c('# 이후는 컨테이너 안에서 자동: 학습 → Export → 플랫폼으로 업로드 → 종료')}`
+: `${c('#!/usr/bin/env bash')}
+${c('# DT Robot Platform · 학습 셋업 (자동 생성) · job '+JOB)}
+${c('# 필요한 것: runpodctl (RunPod 명령줄 도구) + 내 RunPod API 키 — 처음 한 번만')}
+set -euo pipefail
+
+${c('# 우리 이미지: Isaac Lab · MuJoCo · LeRobot이 미리 깔려 있음 (설치 20분 → 0분)')}
+runpodctl create pod \\
+  --name "dtp-${JOB}" \\
+  --gpuType "${g.id}" --gpuCount 1 \\
+  --imageName "registry.example.com/dtp/train:1.0" \\
+  --containerDiskSize 50 --volumeSize 100 \\
+  --env DTP_JOB=${JOB} \\
+  --env DTP_TOKEN=&lt;이 작업 전용 1회용 토큰&gt;
+
+${c('# 이후는 Pod 안에서 자동: 학습 → Export → 플랫폼으로 업로드 → Pod 스스로 종료')}`;
+  const job = `${c('# 무엇을 학습할지 (화면에서 고른 값, 또는 내 AI 앱이 MCP로 채운 값)')}
+job: ${JOB}
+workspace: {id: ${S.ws.id}, env_version: ${S.ws.ver}, env_hash: ${S.ws.hash}}   ${c('# 이 환경으로 고정')}
+robot: ${S.robot}                  ${c('# '+rb.n)}
+mount: ${S.place==='mesh'?'twin_robot_mesh':S.place==='bench'?'bench_S3':'floor'}
+task:
+${taskYaml()}
+train:
+  method: ${m[0]}                   ${c('# '+m[1])}
+  engine: ${m[2]}
+  num_envs: ${g.env}
+  max_minutes: 60
+  reward: {from_steps: true}       ${c('# 단계별 보상 조각을 자동으로 이어 붙임 (가중치는 화면에서)')}
+  demos: {auto: ${demoCnt().auto}, web: ${demoCnt().web}, real: ${demoCnt().real}}   ${c('# 시연 데이터 (LeRobot 형식)')}
+export:                        ${c('# 결과물 형식 = 우리 규격 (받으면 바로 검증)')}
+  policy: onnx
+  manifest: policy.yaml
+  metrics: metrics.json
+  videos: 3
+upload: https://dtp.example.com/api/jobs/${JOB}/result`;
+  const inside = `${c('# '+(srv?'컨테이너':'Pod')+' 안에서 자동으로 도는 순서 (사용자가 칠 필요 없음)')}
+dtp fetch  --job $DTP_JOB          ${c('# 트윈 꾸러미(환경 '+S.ws.ver+') + job.yaml 받기')}
+dtp check                          ${c('# GPU · 이미지 · 환경 해시 확인')}
+dtp train  job.yaml                ${c('# 병렬 학습, 그래프는 플랫폼으로 실시간 전송')}
+dtp export --format onnx --manifest --metrics --videos 3
+${c('#   → out/policy.onnx  out/policy.yaml  out/metrics.json  out/videos/  out/env.lock')}
+dtp upload out/ --job $DTP_JOB     ${c("# 플랫폼으로 돌려보내기 → '내 학습 결과'에 추가")}
+${srv?c('# 컨테이너는 --rm 이라 끝나면 알아서 정리됨'):'runpodctl stop pod $RUNPOD_POD_ID  '+c('# 끝나면 스스로 꺼져서 비용 멈춤')}`;
+  const f={}; f[srv?'launch_server.sh':'launch_runpod.sh']=launch; f['job.yaml']=job; f[(srv?'컨테이너':'Pod')+' 안에서 (자동)']=inside; return f;
+}
+function openSetup(){ if(!S.setup||S.setup.stage<0||S.setup.stage>=STAGES.length) S.setup={tab:0,stage:-1,pct:0,tick:0}; document.getElementById('modal').classList.remove('hidden'); drawSetup(); }
+function drawSetup(){
+  const f=setupFiles(), names=Object.keys(f), st=S.setup, where=S.where==='onprem'?'사내 서버':'RunPod';
+  const box=document.getElementById('mbox'); box.classList.add('wide');
+  box.innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0;font-size:18px">GPU에서 학습하기 · 셋업 꾸러미</h2>
+    <p class="sub">고른 설정으로 실행 파일을 만들었습니다. 실행하면 학습하고, 결과를 우리 형식으로 묶어 이 워크스페이스로 돌려보냅니다.</p></div>
+    <button class="btn sm" style="white-space:nowrap" onclick="closeModal()">닫기</button></div>
+  <div class="grid" style="grid-template-columns:1.55fr 1fr;margin-top:12px">
+    <div class="col"><div class="row" style="gap:6px;margin-bottom:8px">${names.map((n,i)=>`<button class="chip ${st.tab===i?'on':''}" onclick="S.setup.tab=${i};drawSetup()">${n}</button>`).join('')}</div>
+      <pre class="code" style="height:min(44vh,400px)">${f[names[st.tab]]}</pre></div>
+    <div class="stack">
+      <div class="card"><h3>받아오는 것 (Export 규격)</h3>
+        <div class="li"><code>policy.onnx</code><span class="v mini">정책 (안전한 형식)</span></div>
+        <div class="li"><code>policy.yaml</code><span class="v mini">매니페스트 · 자동 작성</span></div>
+        <div class="li"><code>metrics.json</code><span class="v mini">학습 그래프 · 성공률</span></div>
+        <div class="li"><code>videos/</code><span class="v mini">학습 중 영상 3개</span></div>
+        <div class="li"><code>env.lock</code><span class="v mini">환경 ${S.ws.ver} 해시</span></div>
+        <div class="note ok" style="margin-top:8px">형식을 우리가 정해 두니까, 받아오자마자 매니페스트·어댑터 손질 없이 바로 검증에 들어갑니다.</div></div>
+      <div class="row"><button class="btn" onclick="dlSetup()">파일 내려받기</button>
+        <button class="btn pri" style="flex:1" ${st.stage>=0?'disabled':''} onclick="runSetup()">${where}에서 바로 실행</button></div>
+      <div class="mini">${S.where==='onprem'?'사내 서버 연결 정보는 관리자 설정에서 한 번만 넣습니다.':'RunPod API 키는 내 계정 설정에 한 번만 넣습니다. 비용은 내 RunPod 계정으로 나갑니다.'}</div>
+    </div></div>
+  <div class="pipe" style="margin-top:14px">${STAGES.map((t,i)=>`<div class="${(i<st.stage||st.stage>=STAGES.length)?'done':i===st.stage?'on':''}">${i===0&&S.where==='onprem'?'컨테이너 시작':t}${i===2&&st.stage===2?` ${st.pct}%`:''}</div>`).join('')}</div>
+  ${st.stage>=STAGES.length?`<div class="note ok row" style="margin-top:10px">✅ 받아왔습니다: <b>M1013 정렬 · PPO (${where})</b> · 성공률 98% · ${S.where==='onprem'?'컨테이너 정리됨':'Pod 종료됨 (비용 멈춤)'}<button class="btn sm pri" style="margin-left:auto" onclick="closeModal();pickMine();go('validate')">바로 검증하러 가기 →</button></div>`:''}`;
+}
+function runSetup(){
+  const st=S.setup; st.stage=0; st.tick=0; st.pct=0; clearInterval(S.setupTimer);
+  S.setupTimer=setInterval(()=>{
+    st.tick++;
+    if(st.stage===2){ st.pct=Math.min(100,st.pct+4); S.training=Math.max(1,st.pct); if(st.pct>=100){ st.stage=3; st.tick=0; } }
+    else if(st.tick>=6){ st.stage++; st.tick=0; }
+    if(st.stage>=STAGES.length){ st.stage=STAGES.length; S.training=100; clearInterval(S.setupTimer); }
+    if(!document.getElementById('modal').classList.contains('hidden')) drawSetup();
+    if(S.route==='learn') render();
+  },120);
+  drawSetup();
+}
+function dlSetup(){
+  const f=setupFiles(); let t='';
+  for(const k in f) t+=`# ===== ${k} =====\n`+f[k].replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>')+'\n\n';
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'})); a.download=`dtp-setup-${JOB}.txt`; a.click();
+}
+
+/* ================= 3D 재생 (Three.js) ================= */
+/* 서버의 시뮬(MuJoCo/Isaac)이 정책대로 돌린 회차 기록을 트윈 위에서 다시 보여 준다.
+   여기(브라우저)에서 물리를 돌리는 게 아니다. 시안에서는 기록 대신 비슷한 모양의 궤적을 만들어 쓴다. */
+const EPKIND={ok:'성공',osc:'실패 · 목표 근처 진동',slow:'실패 · 시간 초과',near:'실패 · 1.7 cm 모자람'};
+const SCN={base:'원본',A:'검증 A',B:'검증 B'};
+function getEps(){ return S.damping?[
+  {id:'#3',eng:'MuJoCo',scen:'base',kind:'ok'},
+  {id:'#17',eng:'Isaac (감쇠 맞춤)',scen:'base',kind:'ok'},
+  {id:'#41',eng:'Isaac',scen:'B',kind:'near'},
+  {id:'#77',eng:'MuJoCo',scen:'B',kind:'slow'},
+]:[
+  {id:'#3',eng:'MuJoCo',scen:'base',kind:'ok'},
+  {id:'#17',eng:'Isaac',scen:'base',kind:'osc'},
+  {id:'#52',eng:'Isaac',scen:'A',kind:'osc'},
+  {id:'#88',eng:'MuJoCo',scen:'B',kind:'slow'},
+]; }
+function curEp(){ const e=getEps(); return e.find(x=>x.id===S.ep)||e[0]; }
+function show3D(id){
+  if(!S.ws) S.ws=WS[0]; S.reportReady=true; S.repTab='3d';
+  const e=getEps(); S.ep=e.some(x=>x.id===id)?id:(e.find(x=>x.kind!=='ok')||e[0]).id;
+  V.t=0; V.playing=true; go('report');
+}
+function vReport3D(){
+  const pol=S.policy?S.policy.name:'customer_reach_v2.onnx', eps=getEps();
+  return head('리포트',`${pol} · M1013 정렬 · ${S.ws.name}`)+repTabs()+`<div class="page"><div class="grid fill" style="grid-template-columns:250px 1fr">
+    <div class="card col"><h3>회차 고르기</h3><div class="stack">
+      ${eps.map(e=>`<button class="ep ${curEp().id===e.id?'on':''}" onclick="S.ep='${e.id}';V.t=0;V.playing=true;render()"><b>회차 ${e.id} · ${e.eng}</b><span class="mini">${SCN[e.scen]} 배치 · <span style="color:${e.kind==='ok'?'var(--ok)':'var(--bad)'}">${EPKIND[e.kind]}</span></span></button>`).join('')}</div>
+      <div class="note info" style="margin-top:auto;font-size:12px">서버의 시뮬(MuJoCo·Isaac)이 정책대로 돌린 <b>관절값 기록</b>을 트윈 위에서 다시 재생합니다. 영상이 아니라서 어느 각도에서든 볼 수 있습니다.</div></div>
+    <div class="card col"><div class="view3d" id="v3d"><div class="hud" id="hud"></div><div class="hint3d">드래그: 돌리기 · 휠: 확대·축소</div></div>
+      <div class="vctrl"><button class="btn sm" onclick="V.playing=!V.playing">⏯ 재생 / 멈춤</button>
+        <input type="range" id="vt" min="0" max="1000" value="0" oninput="V.t=this.value/1000*V.T;V.playing=false">
+        <span class="mini" id="vtime" style="width:64px">0.0 s</span>
+        ${[0.5,1,2].map(x=>`<button class="chip ${V.speed===x?'on':''}" onclick="V.speed=${x};render()">${x}×</button>`).join('')}
+        <button class="chip" onclick="V.setView(V.view==='near'?'far':'near');render()">${V.view==='near'?'공장 전체 보기':'팔 가까이 보기'}</button></div></div>
+  </div></div>`;
+}
+const V={ready:false,t:0,T:6,playing:true,speed:1,view:'near',yaw:-2.35,pitch:.38,dist:2.4,w:0,h:0,last:0};
+V.init=function(){
+  if(!window.THREE) return false;
+  const T3=THREE;
+  const r=new T3.WebGLRenderer({antialias:true}); r.setPixelRatio(Math.min(devicePixelRatio,2)); r.shadowMap.enabled=true;
+  const sc=new T3.Scene(); sc.background=new T3.Color(0xdfe4ec); sc.fog=new T3.Fog(0xdfe4ec,40,90);
+  const cam=new T3.PerspectiveCamera(42,1,0.03,200);
+  sc.add(new T3.HemisphereLight(0xffffff,0x8a93a8,0.95));
+  const sun=new T3.DirectionalLight(0xffffff,0.75); sun.position.set(12,20,8); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
+  Object.assign(sun.shadow.camera,{left:-25,right:25,top:20,bottom:-20}); sc.add(sun);
+  const M=(c,o={})=>new T3.MeshStandardMaterial(Object.assign({color:c,roughness:.8,metalness:.05},o));
+  const box=(w,h,d,mat,x,y,z,parent=sc)=>{const m=new T3.Mesh(new T3.BoxGeometry(w,h,d),mat); m.position.set(x,y,z); m.castShadow=m.receiveShadow=true; parent.add(m); return m;};
+  const cyl=(rad,h,mat)=>{const m=new T3.Mesh(new T3.CylinderGeometry(rad,rad,h,24),mat); m.castShadow=true; return m;};
+  // 바닥과 낮은 벽: 트윈 배치 42 × 28 m (도면과 같은 데이터)
+  const floor=new T3.Mesh(new T3.PlaneGeometry(42,28),M(0xc7ccd6)); floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; floor.userData.name='바닥'; sc.add(floor);
+  const wm=M(0x5b6374); box(42,.4,.2,wm,0,.2,-14); box(42,.4,.2,wm,0,.2,14); box(.2,.4,28,wm,-21,.2,0); box(.2,.4,28,wm,21,.2,0);
+  const H=[1.0,1.8,1.8,0.9,2.4,2.4,0.9], C=[0x8b95a8,0x6f8fbf,0x6f8fbf,0x9a948c,0x9aa3b5,0x9aa3b5,0x9a948c];
+  EQ.forEach((e,i)=>{ const [x,y,w,h]=e.r, X=x+w/2-21, Z=y+h/2-14;
+    if(e.legs){ box(w,.06,h,M(C[i]),X,H[i],Z); [[x+.2,y+.2],[x+w-.2,y+.2],[x+.2,y+h-.2],[x+w-.2,y+h-.2]].forEach(([a,b])=>box(.08,H[i],.08,M(0x444a55),a-21,H[i]/2,b-14)); }
+    else { const m=box(w,H[i],h,M(C[i]),X,H[i]/2,Z); if(i===2) V.m2=m; m.userData.name=i===3?'작업대 S3':'설비'; } });
+  [[8.5,14.6],[16.5,14.6],[29,13.6],[22,25]].forEach(([x,y])=>{ const d=new T3.Mesh(new T3.CylinderGeometry(.35,.35,.02,32),M(0x2f6fed)); d.position.set(x-21,.011,y-14); sc.add(d); });
+  // 검증 B 배치: 추가 장애물 레이어
+  V.bGroup=new T3.Group(); sc.add(V.bGroup); const om=M(0xf2b233);
+  [[22,19],[24.5,22],[5,21],[30,18]].forEach(([x,y])=>box(1.4,1,1.4,om,x-21+.7,.5,y-14+.7,V.bGroup));
+  box(.25,.25,.25,om,8.85,1.025,-4.05,V.bGroup);
+  // 나사 패널 (작업 지점 S3)
+  box(.03,.8,.8,M(0xd9dde4,{metalness:.3,roughness:.5}),9.415,1.3,-3.5).userData.name='나사 패널 S3';
+  const holeM=M(0x1b1f27);
+  [[1.2,-3.75],[1.2,-3.25],[1.45,-3.75],[1.45,-3.25]].forEach(([y,z],k)=>{ const h=cyl(.012,.006,holeM); h.rotation.z=Math.PI/2; h.position.set(9.398,y,z); sc.add(h); });
+  V.goal=new T3.Vector3(9.355,1.45,-3.25); V.goal0=V.goal.clone();
+  const ring=V.ring=new T3.Mesh(new T3.TorusGeometry(.028,.004,8,32),M(0xc62828)); ring.rotation.y=Math.PI/2; ring.position.set(9.396,1.45,-3.25); sc.add(ring);
+  const tol=V.tol=new T3.Mesh(new T3.SphereGeometry(.01,16,12),new T3.MeshBasicMaterial({color:0x22c55e,transparent:true,opacity:.45})); tol.position.copy(V.goal); sc.add(tol);
+  // M1013 (단순화한 모양): 받침 → 어깨(돌기) → 어깨(숙이기) → 팔꿈치 → 손목 → 공구
+  const armM=M(0xeef0f4,{roughness:.4,metalness:.2}), jM=M(0x2f6fed,{roughness:.5});
+  const base=V.armBase=new T3.Group(); base.position.set(8.3,.9,-3.5); sc.add(base);
+  const b0=cyl(.1,.15,armM); b0.position.y=.075; base.add(b0);
+  V.j1=new T3.Group(); V.j1.position.y=.15; base.add(V.j1);
+  const sh=cyl(.085,.2,armM); sh.position.y=.1; V.j1.add(sh);
+  V.j2=new T3.Group(); V.j2.position.y=.2; V.j1.add(V.j2);
+  const jc=cyl(.09,.2,jM); jc.rotation.x=Math.PI/2; V.j2.add(jc);
+  const up=cyl(.065,.62,armM); up.position.y=.31; V.j2.add(up);
+  V.j3=new T3.Group(); V.j3.position.y=.62; V.j2.add(V.j3);
+  const ec=cyl(.075,.17,jM); ec.rotation.x=Math.PI/2; V.j3.add(ec);
+  const fo=cyl(.05,.56,armM); fo.position.y=.28; V.j3.add(fo);
+  V.j5=new T3.Group(); V.j5.position.y=.56; V.j3.add(V.j5);
+  const wc=cyl(.055,.13,jM); wc.rotation.x=Math.PI/2; V.j5.add(wc);
+  const tl=cyl(.022,.12,M(0x333a48)); tl.position.y=.06; V.j5.add(tl);
+  const tp=cyl(.008,.03,M(0xf59e0b)); tp.position.y=.135; V.j5.add(tp);
+  // 공구 끝 자취
+  V.trailGeo=new T3.BufferGeometry(); V.trailGeo.setAttribute('position',new T3.BufferAttribute(new Float32Array(121*3),3));
+  sc.add(new T3.Line(V.trailGeo,new T3.LineBasicMaterial({color:0xf59e0b})));
+  V.r=r; V.sc=sc; V.cam=cam; V.tgt=new T3.Vector3(); V.setView(V.view);
+  // 마우스로 돌리기·확대
+  let drag=null; const el=r.domElement;
+  el.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY]; el.setPointerCapture(e.pointerId);});
+  el.addEventListener('pointermove',e=>{ if(!drag) return; V.yaw+=(e.clientX-drag[0])*.006; V.pitch=Math.max(.05,Math.min(1.45,V.pitch+(e.clientY-drag[1])*.004)); drag=[e.clientX,e.clientY]; });
+  el.addEventListener('pointerdown',e=>V.down=[e.clientX,e.clientY]);
+  el.addEventListener('pointerup',e=>{ drag=null; if(V.down&&Math.hypot(e.clientX-V.down[0],e.clientY-V.down[1])<5&&V.onClick) V.onClick(e); });
+  el.addEventListener('wheel',e=>{ e.preventDefault(); V.dist=Math.max(.8,Math.min(60,V.dist*(1+e.deltaY*.001))); },{passive:false});
+  V.addTaskObjs(); V.ready=true; requestAnimationFrame(V.loop); return true;
+};
+V.setView=function(v){ V.view=v; if(!V.tgt) return;
+  if(v==='near'){ V.tgt.set(8.7,1.2,-3.4); V.dist=3.8; V.pitch=.5; V.yaw=-2.55; }
+  else { V.tgt.set(0,0,0); V.dist=34; V.pitch=.8; V.yaw=-2.0; } };
+V.ik=function(p){   // 공구 끝을 p에 두는 관절각 (팔 평면 2링크 + 공구는 수평)
+  const dx=p.x-8.3, dz=p.z+3.5, h=p.y-1.25, L1=.62, L2=.56;
+  V.j1.rotation.y=Math.atan2(-dz,dx);
+  const rr=Math.hypot(dx,dz)-.15, d=Math.min(Math.hypot(rr,h),L1+L2-1e-3);
+  const beta=Math.atan2(rr,h), gam=Math.acos((L1*L1+d*d-L2*L2)/(2*L1*d)), q=Math.acos((d*d-L1*L1-L2*L2)/(2*L1*L2));
+  const a1=beta-gam, a2=a1+q;
+  V.j2.rotation.z=-a1; V.j3.rotation.z=-q; V.j5.rotation.z=-(Math.PI/2-a2);
+};
+V.pos=function(kind,t){   // 회차 종류별 공구 끝 궤적 (시안용)
+  const S0=new THREE.Vector3(8.85,1.75,-3.6), G=V.goal, o=new THREE.Vector3();
+  if(kind==='ok'){ o.lerpVectors(S0,G,1-Math.exp(-t/.55)); o.y+=.004*Math.sin(t*9)*Math.exp(-t); }
+  else if(kind==='osc'){ o.lerpVectors(S0,G,1-Math.exp(-t/.45)); const a=Math.min(1,t/1.2), w=2*Math.PI*1.9;
+    o.z+=.03*Math.cos(t*w)*a; o.y+=.018*Math.sin(t*w)*a; o.x-=.012*a; }
+  else if(kind==='slow'){ const s=Math.min(1,t/7.5); o.lerpVectors(S0,G,s*s*(3-2*s)); }
+  else { const G2=G.clone(); G2.z-=.017; o.lerpVectors(S0,G2,1-Math.exp(-t/.6)); }
+  return o;
+};
+V.loop=function(now){
+  requestAnimationFrame(V.loop);
+  const el=V.r.domElement; if(!el.isConnected){ V.last=now; return; }
+  const dt=Math.min(.05,(now-(V.last||now))/1000); V.last=now;
+  const host=el.parentElement, w=host.clientWidth, h=host.clientHeight;
+  if(w&&h&&(w!==V.w||h!==V.h)){ V.w=w; V.h=h; V.r.setSize(w,h,false); V.cam.aspect=w/h; V.cam.updateProjectionMatrix(); }
+  if(V.mode==='tele'){ teleFrame(dt); V.draw(); return; }
+  if(V.mode==='task'){ taskFrame(); V.draw(); return; }
+  V.ring.visible=V.tol.visible=true; V.ring.rotation.set(0,Math.PI/2,0); V.ring.scale.setScalar(1);
+  V.goal.copy(V.goal0); V.ring.position.set(9.396,V.goal.y,V.goal.z); V.tol.position.copy(V.goal); V.trailGeo.setDrawRange(0,121);
+  if(V.playing){ V.t+=dt*V.speed; if(V.t>V.T+1.2) V.t=0; }
+  const ep=curEp(), tt=Math.min(V.t,V.T), p=V.pos(ep.kind,tt);
+  V.m2.position.x = ep.scen==='A' ? 1.5 : -4.5;
+  V.bGroup.visible = ep.scen==='B';
+  V.ik(p);
+  const arr=V.trailGeo.attributes.position.array;
+  for(let i=0;i<=120;i++){ const q=V.pos(ep.kind,tt*i/120); arr[i*3]=q.x; arr[i*3+1]=q.y; arr[i*3+2]=q.z; }
+  V.trailGeo.attributes.position.needsUpdate=true;
+  const err=p.distanceTo(V.goal)*100, end=V.t>=V.T;
+  const st= end ? (ep.kind==='ok'?'✅ 성공':'❌ '+EPKIND[ep.kind]) : (err<=1?'✅ 목표 안에 들어옴':'… 접근 중');
+  const hud=document.getElementById('hud');
+  if(hud) hud.innerHTML=`<b>회차 ${ep.id}</b> · ${ep.eng} · ${SCN[ep.scen]} 배치<br>시간 ${tt.toFixed(1)} / ${V.T} s<br>목표까지 오차 <b style="color:${err<=1?'#86efac':'#fca5a5'}">${err.toFixed(1)} cm</b> (기준 1 cm)<br>${st}`;
+  const vt=document.getElementById('vt'); if(vt&&document.activeElement!==vt) vt.value=Math.round(tt/V.T*1000);
+  const vtime=document.getElementById('vtime'); if(vtime) vtime.textContent=tt.toFixed(1)+' s';
+  V.draw();
+};
+V.draw=function(){
+  const c=Math.cos(V.pitch); V.cam.position.set(V.tgt.x+V.dist*c*Math.cos(V.yaw), V.tgt.y+V.dist*Math.sin(V.pitch), V.tgt.z+V.dist*c*Math.sin(V.yaw)); V.cam.lookAt(V.tgt);
+  V.r.render(V.sc,V.cam);
+};
+function attach3D(){
+  const host=document.getElementById('v3d'); if(!host) return;
+  if(!V.ready && !V.init()){ host.insertAdjacentHTML('beforeend','<div class="note bad" style="position:absolute;inset:auto 20px 20px 20px">vendor/three.min.js 파일을 찾지 못했습니다.</div>'); return; }
+  host.prepend(V.r.domElement); V.w=0;
+}
+
+/* ================= AI 연결 (MCP): 대화는 각자의 LLM 앱에서, 플랫폼은 도구를 열고 승인·기록을 맡는다 ================= */
+const MCP_URL='https://dtp.example.com/mcp';
+const MCP_TOOLS=[
+  ['list_workspaces','워크스페이스 목록'],['get_workspace','환경 버전 · 배치 레이어 · 작업 지점'],['list_robots','고를 수 있는 로봇'],
+  ['define_task','작업 만들기 (기본 동작 조합)'],['create_training_job','학습 설정(job.yaml) 만들기'],['get_setup_files','셋업 꾸러미 받기'],['run_job','GPU에서 실행',1],
+  ['upload_policy','외부 정책 올리기'],['fill_manifest','매니페스트 제안'],['run_validation','검증 실행',1],
+  ['add_demos','자동 시연 만들기 · 실물 데이터 올리기'],['get_report','리포트 숫자'],['get_failure_evidence','실패 회차 궤적 · 설정'],
+];
+const MCP_APPS={
+  claude:['Claude 데스크톱 · claude.ai','설정 → 커넥터 → <b>사용자 지정 커넥터 추가</b> → 아래 주소 붙여넣기 → 우리 계정으로 로그인'],
+  code:['Claude Code','터미널에서 한 줄:<pre class="code" style="margin-top:6px;white-space:pre-wrap">claude mcp add --transport http dtp '+MCP_URL+'</pre>'],
+  gpt:['ChatGPT','설정 → 커넥터(개발자 모드) → 새 커넥터 → 아래 주소 붙여넣기 → 로그인'],
+  etc:['그 밖의 앱','MCP를 지원하는 LLM 앱이면 같은 주소로 연결'],
+};
+Object.assign(S.ai,{tab:'todo',app:'claude',log:[],pending:[]});
+function toggleAI(){ S.ai.open=!S.ai.open; drawAI(); }
+function aiBadge(){
+  const el=document.getElementById('aiSub'); if(!el) return;
+  const n=S.ai.pending.length;
+  el.textContent = S.ai.conn ? (n?`승인 대기 ${n}건`:`${S.ai.conn} 연결됨`) : 'MCP · 내 AI 앱 연결';
+}
+function aiConnect(){
+  S.ai.conn='Claude 데스크톱'; S.ai.tab='todo';
+  S.ai.log=[['11:02','list_workspaces','2개'],['11:03','get_workspace("A동 조립라인")','환경 v3 · 작업 지점 4곳'],
+    ['11:04','create_training_job(m1013, reach, ppo)',JOB+' · job.yaml 작성'],['11:04','get_setup_files('+JOB+')','파일 3개'],
+    ['11:05','run_job('+JOB+', RunPod L40S)','⏳ 승인 대기'],['11:21','get_failure_evidence("#17")','궤적 · policy.yaml'],
+    ['11:22','run_validation(isaac, damping 2.5)','⏳ 승인 대기']];
+  S.ai.pending=[{id:'run',title:'GPU 학습 실행',desc:`${JOB} · RunPod L40S · 최대 60분 · 약 $1 (예시)`,why:'"A동에서 M1013으로 나사 구멍 맞추기 학습해 줘. RunPod로 1시간 안에."'},
+    {id:'fix',title:'검증 다시 실행',desc:'Isaac 관절 감쇠 2.5 적용 · 300회',why:'"어제 검증에서 Isaac만 왜 낮아? 고쳐서 다시 돌려 줘."'}];
+  drawAI();
+}
+function aiDecide(id,ok){
+  const p=S.ai.pending.find(x=>x.id===id); if(!p) return;
+  S.ai.pending=S.ai.pending.filter(x=>x.id!==id);
+  S.ai.log.push(['방금',(id==='run'?'run_job':'run_validation')+(ok?' 승인됨':' 거절됨'),ok?'실행 시작':'AI 앱에 거절을 알림']);
+  drawAI();
+  if(!ok) return;
+  if(!S.ws) S.ws=WS[0];
+  if(id==='run'){ Object.assign(S,{robot:'m1013',place:'mesh',task:'reach',tdef:mkTask('reach'),method:'rl',where:'runpod',gpu:'L40S 48GB',learnTab:'arm',training:0,setup:null}); go('learn'); openSetup(); runSetup(); }
+  else { S.reportReady=true; S.damping=true; S.repTab='sum'; V.t=0; go('report'); }
+}
+function drawAI(){
+  const d=document.getElementById('drawer'); d.classList.toggle('open',S.ai.open); aiBadge(); if(!S.ai.open) return;
+  S.ai.lastRoute=S.route;
+  const c=S.ai.conn, t=S.ai.tab;
+  const top=`<div class="dh"><b>✦ AI 연결 (MCP)</b>${c?`<span class="tag ok">${c}</span>`:'<span class="tag">연결 안 됨</span>'}<button class="btn sm" style="margin-left:auto" onclick="toggleAI()">✕</button></div>`;
+  const tabs=`<div class="tabs" style="margin:0 14px">${(c?[['todo','승인 · 기록'],['how','연결 방법'],['talk','대화 예시']]:[['how','연결 방법'],['talk','대화 예시']]).map(([k,n])=>`<button class="${t===k||(!c&&t==='todo'&&k==='how')?'on':''}" onclick="S.ai.tab='${k}';drawAI()">${n}</button>`).join('')}</div>`;
+  let body='';
+  if(c && t==='todo'){
+    body=`${S.ai.pending.length?S.ai.pending.map(p=>`<div class="card" style="border-color:#f3c37a;background:#fffaf0"><h3>⏳ ${p.title} <span class="r tag warn">승인 필요</span></h3>
+        <div style="font-size:13px">${p.desc}</div><div class="mini" style="margin:4px 0 8px">요청: ${c} · 사용자 말 ${p.why}</div>
+        <div class="row"><button class="btn sm pri" onclick="aiDecide('${p.id}',true)">승인</button><button class="btn sm" onclick="aiDecide('${p.id}',false)">거절</button></div></div>`).join('')
+      :'<div class="note ok">승인 대기 없음</div>'}
+      <div class="mini" style="font-weight:600;color:var(--ink)">AI 앱이 한 일</div>
+      <div class="log">${S.ai.log.slice(-5).map(([tm,a,r])=>`${tm} ${esc(a)} → ${esc(r)}`).join('<br>')}</div>
+      <div class="row" style="align-items:flex-start"><div class="mini" style="flex:1">돈이 드는 일(GPU 실행)과 결과를 바꾸는 일은 AI가 요청만 하고, 여기서 사람이 승인해야 돌아갑니다.</div>
+      <button class="btn sm" onclick="S.ai.conn=null;S.ai.pending=[];S.ai.tab='how';drawAI()">연결 끊기</button></div>`;
+  } else if(t==='talk'){
+    body=`<div class="note info">대화는 우리 화면이 아니라 <b>각자 쓰는 LLM 앱</b>에서 합니다. 그 앱이 우리 MCP 도구를 불러 설정하고, 결과를 읽어 설명합니다.</div>
+      <div class="msg u">A동에서 M1013으로 나사 구멍 맞추기 학습해 줘. RunPod로 1시간 안에.</div>
+      <div class="msg a"><span class="mini">🔧 get_workspace · list_robots · create_training_job</span><br>job.yaml을 만들었어요: 강화학습 PPO, 병렬 2,048대, L40S, 최대 60분. 실행은 플랫폼 화면에서 승인해 주세요.</div>
+      <div class="msg u">어제 검증에서 Isaac만 왜 낮아?</div>
+      <div class="msg a"><span class="mini">🔧 get_report · get_failure_evidence("#17")</span><br>배치와 상관없이 Isaac만 낮고(34/31/28%), #17이 목표 근처에서 약 2 Hz로 흔들려요. policy.yaml의 감쇠 2.5가 Isaac에 적용되지 않은 것 같아요. 감쇠를 맞춰 다시 검증하도록 요청해 둘게요.</div>
+      <div class="mini">비용: 각자의 LLM 구독·요금제로 돌고, 플랫폼 쪽 AI 비용은 없습니다.</div>`;
+  } else {
+    const a=MCP_APPS[S.ai.app];
+    body=`<div class="note info">우리 플랫폼이 <b>MCP 서버</b>를 엽니다. 각자 쓰는 LLM 앱에 주소 하나만 추가하면, 그 앱에서 말로 학습·검증을 설정하고 결과를 물어볼 수 있습니다.</div>
+      <div class="q" style="margin:0"><label>주소</label><pre class="code">${MCP_URL}</pre></div>
+      <div class="sugg">${Object.entries(MCP_APPS).map(([k,v])=>`<button style="${S.ai.app===k?'background:var(--accent);color:#fff;border-color:var(--accent)':''}" onclick="S.ai.app='${k}';drawAI()">${v[0]}</button>`).join('')}</div>
+      <div style="font-size:13px">${a[1]}</div>
+      <div class="mini"><b style="color:var(--ink)">열어 주는 도구 ${MCP_TOOLS.length}개</b> · 로그인하면 내 워크스페이스에만 접근, 연결은 언제든 끊기 가능</div>
+      <div class="log" style="display:grid;grid-template-columns:1fr 1fr;column-gap:10px">${MCP_TOOLS.map(([n,dsc,appr])=>`<span title="${dsc}">${n}${appr?' <span style="color:#fbbf24">★</span>':''}</span>`).join('')}</div>
+      <div class="mini"><span style="color:#d97706">★</span> 승인 필요 (돈이 들거나 결과를 바꾸는 도구) · 이름에 마우스를 올리면 설명</div>
+      ${c?'':`<button class="btn sm pri" onclick="aiConnect()">연결된 뒤 화면 보기 (시안)</button>`}`;
+  }
+  d.innerHTML=top+tabs+`<div class="db">${body}</div>`;
+}
+function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function aiFixDamping(){ if(!S.ws) S.ws=WS[0]; S.reportReady=true; S.damping=true; V.t=0; go('report'); }
+
+/* ================= 시연 데이터: ① 자동 시연 ② 웹에서 직접 시연 ③ 실물 시연 올리기 ================= */
+const HOLES=[[1.45,-3.75],[1.45,-3.25],[1.2,-3.75],[1.2,-3.25]];   // 작업대 S3 패널의 구멍 H1~H4 (높이 y, 옆 z)
+const START=window.THREE?new THREE.Vector3(8.85,1.75,-3.6):null;
+S.demos=[]; S.demoSeq=0;
+function demoCnt(){ const c={auto:0,web:0,real:0}; S.demos.forEach(d=>c[d.src]++); return c; }
+function cov(){ const c=[0,0,0,0]; S.demos.forEach(d=>{ if(d.ok&&d.goal!=null) c[d.goal]++; }); return c; }
+function covHTML(){ return goalWord()+'별 성공 시연: '+cov().map((n,i)=>`<b style="color:${n<10?'var(--warn)':'var(--ok)'}">${goalName(i)} ${n}</b>`).join(' · '); }
+function demoBox(){
+  const c=demoCnt(), n=S.demos.length, gaps=cov().some(x=>x<10);
+  return `<div class="dbx" style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px">
+    <div class="row" style="justify-content:space-between"><b style="font-size:13px">시연 데이터${S.method==='rl'?' <span class="mini" style="font-weight:400">(선택 · 넣으면 빨라짐)</span>':''}</b><span class="mini">총 ${n}개</span></div>
+    <div class="grid g3" style="gap:6px;margin-top:6px">
+      <button class="opt" onclick="openAutoDemo()"><b>자동 시연</b><span>${c.auto}개 · 추천</span></button>
+      <button class="opt" onclick="openTele()"><b>웹 시연</b><span>${c.web}개</span></button>
+      <button class="opt" onclick="openReal()"><b>실물 올리기</b><span>${c.real}개</span></button></div>
+    <div class="mini" style="margin-top:6px">${covHTML()}${gaps?` <button class="btn sm" style="margin-left:4px" onclick="fillGaps()">빈 곳 자동 채우기</button>`:''}</div></div>`;
+}
+function genPts(g,recover){
+  const G=new THREE.Vector3(9.355,HOLES[g][0],HOLES[g][1]), s0=START.clone().add(new THREE.Vector3((Math.random()-.5)*.08,(Math.random()-.5)*.08,(Math.random()-.5)*.08)), pts=[];
+  for(let i=0;i<=90;i++){ const t=i/90, s=t*t*(3-2*t), p=new THREE.Vector3().lerpVectors(s0,G,s);
+    if(recover){ const b=Math.sin(Math.PI*Math.min(1,Math.max(0,(t-.35)/.4))); p.z+=.04*b; p.y-=.02*b; }
+    pts.push(p); }
+  return pts;
+}
+function addAuto(g,recover){ S.demos.push({id:++S.demoSeq,src:'auto',goal:g,ok:true,dur:+(3+Math.random()).toFixed(1),pts:genPts(g,recover),how:recover?'되돌아오기':'계획 경로'}); }
+function fillGaps(){ cov().forEach((n,g)=>{ for(let i=n;i<10;i++) addAuto(g,i%5===0); }); render(); }
+
+/* ① 자동 시연 */
+function openAutoDemo(){ S.auto=S.auto||{n:100,recover:20,img:true,pct:-1}; S.auto.pct=-1; document.getElementById('modal').classList.remove('hidden'); drawAuto(); }
+function drawAuto(){
+  const a=S.auto, box=document.getElementById('mbox'); box.classList.remove('wide');
+  const chips=(key,vals,unit='')=>vals.map(v=>`<button class="chip ${a[key]===v?'on':''}" onclick="S.auto.${key}=${v};drawAuto()">${v}${unit}</button>`).join('');
+  box.innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0;font-size:18px">자동 시연 만들기</h2>
+    <p class="sub">트윈에 작업 지점 좌표가 있으니, 팔 관절 계산(IK)${isPick()?', 집는 곳 계산(파지 계획)':''}과 경로 계획으로 시연을 자동으로 만듭니다.</p></div><button class="btn sm" style="white-space:nowrap" onclick="closeModal()">닫기</button></div>
+    <div style="margin-top:14px">
+    <div class="q"><label>개수</label><div class="opts">${chips('n',[50,100,200],'개')}</div></div>
+    <div class="q"><label>목표 지점</label><div class="mini">${goalWord()} 4곳에 고르게 나눕니다 · 지금 ${covHTML()}</div></div>
+    <div class="q"><label>되돌아오기 시연 섞기</label><div class="opts">${chips('recover',[0,20,40],'%')}</div>
+      <div class="mini" style="margin-top:4px">일부러 살짝 밀린 뒤 목표로 돌아오는 시연. 완벽한 시연만 있으면 정책이 실수에서 못 돌아옵니다.</div></div>
+    <div class="q"><label>무작위</label><div class="mini">시작 자세 ±10° · 목표 위치 ±3 mm · 조명·카메라 위치 조금씩</div></div>
+    <label class="check"><input type="checkbox" ${a.img?'checked':''} onchange="S.auto.img=this.checked"> <b>카메라 이미지·깊이 같이 저장</b><span class="v">손목 · 앞 카메라 (이미지 정책용)</span></label>
+    <div class="bar" style="margin:12px 0"><i style="width:${Math.max(0,a.pct)}%"></i></div>
+    ${a.pct>=100?`<div class="note ok row">✅ 시연 ${a.n}개를 만들었습니다 (실패한 경로는 자동으로 뺌) · LeRobot 데이터셋 형식<button class="btn sm pri" style="margin-left:auto" onclick="closeModal()">확인</button></div>`
+      :`<div class="row"><span class="mini">GPU 없이도 됩니다 · 예상 ${Math.round(a.n/40)}분 (예시)</span><button class="btn pri" style="margin-left:auto" ${a.pct>=0?'disabled':''} onclick="runAuto()">만들기</button></div>`}</div>`;
+}
+function runAuto(){
+  const a=S.auto; a.pct=0; drawAuto();
+  const t=setInterval(()=>{ a.pct=Math.min(100,a.pct+5); if(a.pct>=100){ clearInterval(t); for(let i=0;i<a.n;i++) addAuto(i%4, Math.random()*100<a.recover); render(); } drawAuto(); },60);
+}
+
+/* ② 웹에서 직접 시연: 떠 있는 창 (왼쪽 시연 목록, 오른쪽 위 단축키, 가운데 3D) */
+const TELE={open:false,g:1,p:null,keys:{},rec:false,frames:[],recT:0,acc:0,hold:0,replay:null,ri:0,msg:''};
+const KEYS=[['W','KeyW','앞 (패널 쪽)'],['S','KeyS','뒤'],['A','KeyA','왼쪽'],['D','KeyD','오른쪽'],['Q','KeyQ','위'],['E','KeyE','아래'],['Shift','ShiftLeft','누르고 있으면 천천히'],
+  ['R','KeyR','녹화 시작'],['Enter','Enter','성공으로 저장'],['⌫','Backspace','이번 것 버리기'],['N','KeyN','다음 목표'],['C','KeyC','카메라 전환']];
+function openTele(){
+  if(!V.ready && !V.init()){ alert('vendor/three.min.js 파일을 찾지 못했습니다.'); return; }
+  if(taskIssues().length){ alert('작업 설정에 확인할 것이 있어요: '+taskIssues()[0].t+'\n③ 작업 → "작업 만들기"에서 먼저 고쳐 주세요.'); return; }
+  if(S.robot==='mm'){ alert('움직이는 팔(주행 + 집기) 웹 시연은 자율주행 연결 뒤 지원합니다 (시안 범위 밖).'); return; }
+  const w=document.getElementById('tele');
+  w.innerHTML=`<div class="fh" id="teleHead"><b>웹에서 직접 시연</b><span style="color:#aab3c5;font-size:12px">${(ARM_ROBOTS.find(r=>r.id===S.robot)||{}).n||'M1013'} · ${S.ws.name} · ${S.tdef.n} · 창 위쪽을 끌면 옮겨집니다</span>
+      <span style="margin-left:auto;font-size:12px" id="teleCount"></span><button class="btn sm" style="color:var(--ink)" onclick="closeTele()">닫기</button></div>
+    <div class="fb">
+      <div class="col" style="border-right:1px solid var(--line);padding:12px;gap:8px">
+        <b>시연 목록</b><div class="mini">웹으로 녹화한 시연 · ▶ 다시 보기 · ✕ 지우기</div>
+        <div id="teleList" class="stack" style="flex:1;min-height:0;overflow-y:auto"></div>
+        <div class="mini" id="teleCov"></div></div>
+      <div class="col" style="min-width:0">
+        <div class="keys">${keyList().map(([k,code,t])=>`<span><kbd data-k="${code}">${k}</kbd> ${t}</span>`).join('')}</div>
+        <div class="view3d" id="tele3d" style="border-radius:0"><div class="hud" id="thud"></div></div>
+        <div class="row" style="padding:8px 12px;border-top:1px solid var(--line);flex-wrap:wrap">
+          <button class="btn sm pri" onclick="startRec()">● 녹화 시작 (R)</button><button class="btn sm" onclick="saveTele(true,'수동')">성공으로 저장 (Enter)</button>
+          <button class="btn sm" onclick="discardTele()">버리기 (⌫)</button><button class="btn sm" onclick="nextGoal()">다음 목표 (N)</button>
+          <span class="mini" id="teleMsg" style="margin-left:auto">${isPick()?'주황 고리 3 cm 안에 놓으면':'1 cm 안에 0.5초 머물면'} 자동으로 성공 저장 · 다음 목표는 시연이 적은 곳으로</span></div></div>
+    </div>`;
+  w.classList.remove('hidden');
+  TELE.open=true; TELE.p=START.clone(); TELE.rec=false; TELE.replay=null; TELE.g=leastHole();
+  V.mode='tele'; V.setView('near');
+  document.getElementById('tele3d').prepend(V.r.domElement); V.w=0;
+  drawTeleList(); dragWin(w,document.getElementById('teleHead'));
+}
+function closeTele(){ resetParts(); TELE.open=false; TELE.rec=false; TELE.keys={}; V.mode='replay'; document.getElementById('tele').classList.add('hidden'); render(); }
+function leastHole(){ const c=cov(), m=Math.min(...c), cand=c.map((n,i)=>n===m?i:-1).filter(i=>i>=0&&i!==TELE.g); return cand.length?cand[Math.floor(Math.random()*cand.length)]:c.indexOf(m); }
+function teleMsg(t){ const el=document.getElementById('teleMsg'); if(el) el.textContent=t; }
+function startRec(){ if(TELE.rec) return; TELE.replay=null; TELE.p.copy(START); resetParts(); Object.assign(TELE,{rec:true,frames:[],recT:0,acc:0,hold:0}); teleMsg(isPick()?'녹화 중… 파란 부품을 잡아(Space) 주황 고리에 놓으세요':'녹화 중… 목표 구멍(빨간 고리)으로 공구 끝을 옮기세요'); }
+function saveTele(ok,how){
+  if(!TELE.rec) return; TELE.rec=false;
+  S.demos.push({id:++S.demoSeq,src:'web',goal:TELE.g,ok,dur:+TELE.recT.toFixed(1),pts:TELE.frames.slice(),how});
+  teleMsg(`시연 #${S.demoSeq} 저장 (${how}) → 다음 목표 ${goalName(TELE.g=leastHole())}`); TELE.p.copy(START); resetParts();
+  drawTeleList(); render();
+}
+function discardTele(){ if(!TELE.rec) return; TELE.rec=false; TELE.frames=[]; TELE.p.copy(START); resetParts(); teleMsg('버렸습니다. R로 다시 녹화하세요'); }
+function nextGoal(){ if(TELE.rec) return; TELE.replay=null; TELE.g=leastHole(); TELE.p.copy(START); resetParts(); teleMsg(`다음 목표: ${goalName(TELE.g)}`); }
+function replayDemo(id){ const d=S.demos.find(x=>x.id===id); if(!d||!d.pts.length) return; TELE.rec=false; TELE.replay=d.pts; TELE.ri=0; TELE.g=d.goal; teleMsg(`시연 #${id} 다시 보기`); }
+function delDemo(id){ S.demos=S.demos.filter(x=>x.id!==id); drawTeleList(); render(); }
+function drawTeleList(){
+  const web=S.demos.filter(d=>d.src==='web').reverse(), c=demoCnt();
+  document.getElementById('teleList').innerHTML = web.length ? web.map(d=>`<div class="ep" style="flex-direction:row;align-items:center;gap:6px"><div style="flex:1"><b>#${d.id} · ${goalName(d.goal)}</b><div class="mini">${d.dur} s · ${d.ok?'✅ 성공':'❌ 실패'} · ${d.how}</div></div>
+      <button class="btn sm" onclick="replayDemo(${d.id})">▶</button><button class="btn sm" onclick="delDemo(${d.id})">✕</button></div>`).join('')
+    : '<div class="note info">아직 없습니다. <b>R</b>을 눌러 녹화를 시작하세요.</div>';
+  document.getElementById('teleCount').textContent=`웹 시연 ${c.web}개 · 전체 시연 ${S.demos.length}개`;
+  document.getElementById('teleCov').innerHTML=covHTML();
+}
+function markKey(c,on){ document.querySelectorAll(`kbd[data-k="${c==='ShiftRight'?'ShiftLeft':c}"]`).forEach(k=>k.classList.toggle('on',on)); }
+addEventListener('keydown',e=>{
+  if(!TELE.open||e.target.tagName==='INPUT') return; const c=e.code;
+  if(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ShiftLeft','ShiftRight'].includes(c)){ TELE.keys[c]=true; markKey(c,true); e.preventDefault(); return; }
+  if(e.repeat) return;
+  if(c==='KeyR') startRec(); else if(c==='Enter') saveTele(true,'수동'); else if(c==='Backspace') discardTele();
+  else if(c==='KeyN') nextGoal(); else if(c==='Space'&&isPick()) grip(); else if(c==='KeyC') V.setView(V.view==='near'?'far':'near'); else return;
+  e.preventDefault(); markKey(c,true); setTimeout(()=>markKey(c,false),160);
+});
+addEventListener('keyup',e=>{ if(TELE.keys[e.code]){ TELE.keys[e.code]=false; markKey(e.code,false); } });
+function dragWin(w,h){
+  h.onmousedown=e=>{ if(e.target.tagName==='BUTTON') return; const r=w.getBoundingClientRect(), ox=e.clientX-r.left, oy=e.clientY-r.top;
+    const mv=ev=>{ w.style.left=Math.max(0,ev.clientX-ox)+'px'; w.style.top=Math.max(0,ev.clientY-oy)+'px'; };
+    const up=()=>{ removeEventListener('mousemove',mv); removeEventListener('mouseup',up); };
+    addEventListener('mousemove',mv); addEventListener('mouseup',up); };
+}
+function setTrail(pts){
+  const arr=V.trailGeo.attributes.position.array, n=Math.min(121,pts.length), st=pts.length>121?pts.length/121:1;
+  for(let i=0;i<n;i++){ const q=pts[Math.floor(i*st)]; arr[i*3]=q.x; arr[i*3+1]=q.y; arr[i*3+2]=q.z; }
+  V.trailGeo.setDrawRange(0,n); V.trailGeo.attributes.position.needsUpdate=true;
+}
+function teleFrame(dt){ if(isPick()) return teleFramePick(dt); V.ring.visible=V.tol.visible=true; V.ring.rotation.set(0,Math.PI/2,0); V.ring.scale.setScalar(1);
+  const T=TELE, g=HOLES[T.g]; V.m2.position.x=-4.5; V.bGroup.visible=false;
+  V.goal.set(9.355,g[0],g[1]); V.ring.position.set(9.396,g[0],g[1]); V.tol.position.copy(V.goal);
+  let p;
+  if(T.replay){ T.ri+=dt*30*V.speed; const i=Math.min(T.replay.length-1,Math.floor(T.ri)); p=T.replay[i]; setTrail(T.replay.slice(0,i+1)); if(T.ri>T.replay.length+45){ T.replay=null; T.p.copy(START); } }
+  else {
+    const k=T.keys, m=((k.ShiftLeft||k.ShiftRight)?.06:.25)*dt;
+    if(k.KeyW)T.p.x+=m; if(k.KeyS)T.p.x-=m; if(k.KeyD)T.p.z+=m; if(k.KeyA)T.p.z-=m; if(k.KeyQ)T.p.y+=m; if(k.KeyE)T.p.y-=m;
+    T.p.x=Math.min(9.37,Math.max(8.5,T.p.x)); T.p.y=Math.min(1.9,Math.max(1.0,T.p.y)); T.p.z=Math.min(-2.9,Math.max(-4.1,T.p.z));
+    p=T.p;
+    if(T.rec){ T.recT+=dt; T.acc+=dt; if(T.acc>=1/30){ T.acc=0; T.frames.push(p.clone()); }
+      T.hold = p.distanceTo(V.goal)*100<=1 ? T.hold+dt : 0; if(T.hold>=.5) saveTele(true,'자동 판정'); }
+    setTrail(T.rec?T.frames:[]);
+  }
+  V.ik(p);
+  const err=p.distanceTo(V.goal)*100, hud=document.getElementById('thud');
+  if(hud) hud.innerHTML=`<b>웹 시연</b> · 목표 구멍 <b>H${T.g+1}</b><br>${T.replay?'▶ 다시 보기':T.rec?`<span style="color:#fca5a5">● 녹화 중</span> ${T.recT.toFixed(1)} s`:'대기 중 — <b>R</b>로 녹화 시작'}<br>목표까지 <b style="color:${err<=1?'#86efac':'#fca5a5'}">${err.toFixed(1)} cm</b> (1 cm 안에 0.5초)`;
+}
+
+/* ③ 실물 시연 올리기 */
+const REAL_CHECKS=[['ok','형식','LeRobot 데이터셋 v2.1'],['ok','로봇','SO-101 (관절 5 + 그리퍼 1)'],['ok','에피소드','30개 · 평균 14 s · 30 fps'],['ok','카메라','2개 (앞, 손목) · 640×480'],['warn','성공 표시','없음 → 전부 성공으로 봅니다 (바꿀 수 있음)']];
+function openReal(){ S.real={stage:0,map:'switch',use:'mix'}; document.getElementById('modal').classList.remove('hidden'); drawReal(); }
+function drawReal(){
+  const r=S.real, box=document.getElementById('mbox'); box.classList.remove('wide');
+  const ch=(key,v,t)=>`<button class="chip ${r[key]===v?'on':''}" onclick="S.real.${key}='${v}';drawReal()">${t}</button>`;
+  const mismatch=S.robot!=='so101';
+  box.innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0;font-size:18px">실물 시연 올리기</h2>
+    <p class="sub">실제 로봇으로 찍은 시연 데이터를 이 학습에 넣습니다. 원본은 그대로 보관하고(읽기 전용·해시 기록) 어댑터로 바꿔 씁니다.</p></div><button class="btn sm" style="white-space:nowrap" onclick="closeModal()">닫기</button></div>
+    <div style="margin-top:12px">
+    ${r.stage===0?`<div id="rdrop" class="drop"><div class="ico">⇪</div><b>데이터셋을 여기에 끌어다 놓기</b><div class="mini" style="margin:4px 0 10px">LeRobot 데이터셋 (.zip) · HDF5 · rosbag2</div>
+      <button class="btn sm" onclick="runReal('record-30ep.zip')">예시: record-30ep (SO-101, 3주차 실습 데이터)</button></div>`
+    :`<div class="note info">📦 <b>${r.name}</b></div><div id="rchecks">${REAL_CHECKS.slice(0,r.stage===1?r.k:5).map(([s,k,v])=>`<div class="check"><span class="st">${s==='ok'?'✅':'⚠️'}</span><b>${k}</b><span class="v">${v}</span></div>`).join('')}</div>`}
+    ${r.stage===2?`
+      ${mismatch?`<div class="note warn" style="margin-top:10px">데이터는 <b>SO-101</b>인데 지금 학습 로봇은 <b>${(ARM_ROBOTS.find(x=>x.id===S.robot)||{}).n}</b>입니다. 관절 수와 길이가 달라 그대로는 못 씁니다.</div>
+      <div class="q" style="margin-top:8px"><label>어떻게 쓸까요?</label><div class="opts">${ch('map','switch','학습 로봇을 SO-101로 바꾸기 (추천)')}${ch('map','retarget','공구 끝 궤적으로 바꿔 M1013에 맞추기')}</div>
+        <div class="mini" style="margin-top:4px">${r.map==='switch'?'데이터를 손실 없이 그대로 씁니다. 트윈 작업대에 SO-101을 놓습니다.':'관절값 대신 공구 끝 경로만 옮깁니다(리타게팅). 자세 정보는 일부 잃습니다.'}</div></div>`:''}
+      <div class="q"><label>학습에 어떻게 넣을까요?</label><div class="opts">${ch('use','mix','시뮬 시연과 섞어서 (추천)')}${ch('use','only','실물만으로')}</div>
+        <div class="mini" style="margin-top:4px">섞으면 실물의 자연스러운 움직임과 시뮬의 넓은 분포를 같이 배웁니다. 검증은 그대로 트윈에서 합니다.</div></div>
+      <div class="row"><span class="mini">어댑터: 관절 이름·순서, 단위(deg→rad), 카메라 이름 자동 연결 (3-6)</span><button class="btn pri" style="margin-left:auto" onclick="addReal()">학습 데이터에 추가</button></div>`:''}
+    </div>`;
+  if(r.stage===0) bindDrop('rdrop',f=>runReal(f.name));
+}
+function runReal(name){ Object.assign(S.real,{stage:1,k:0,name}); drawReal(); const t=setInterval(()=>{ S.real.k++; if(S.real.k>=REAL_CHECKS.length){ clearInterval(t); S.real.stage=2; } drawReal(); },300); }
+function addReal(){
+  const r=S.real; for(let i=0;i<30;i++) S.demos.push({id:++S.demoSeq,src:'real',goal:null,ok:true,dur:14,pts:[],how:r.name});
+  if(r.map==='switch'&&S.robot!=='so101') S.robot='so101';
+  closeModal(); render();
+}
+
+/* ================= 작업 만들기: 기본 동작을 이어 붙이고, 트윈 3D에서 대상·구역·목표를 찍는다 ================= */
+const PRIMS={
+  reach :{n:'다가가기',      f:[['to','목표 지점','point']],                  rw:[['+','목표까지 거리 줄이기',1]],                 ok:'오차 ≤ 1 cm'},
+  pick  :{n:'집기',          f:[['obj','무엇을','obj'],['from','어디서 (구역)','zone']], rw:[['+','물체에 다가가기',1],['+','잡기 성공',2]], ok:'5 cm 이상 들어 올림', tool:['gripper','vacuum']},
+  carry :{n:'옮기기',        f:[['to','어디로','point']],                     rw:[['+','목표 쪽으로 진행',1],['−','떨어뜨림',5]],      ok:'잡은 채로 도착'},
+  place :{n:'놓기',          f:[['to','놓을 곳','point']],                    rw:[['+','놓기 성공',5],['−','기울어짐',1]],             ok:'오차 ≤ 3 cm · 기울기 ≤ 10°'},
+  insert:{n:'끼우기',        f:[['to','꽂을 지점','point']],                  rw:[['+','축 맞추기 · 깊이',2],['−','접촉력 초과 (30 N)',3]], ok:'끝까지 삽입'},
+  turn  :{n:'돌리기·누르기', f:[['to','지점','point']],                       rw:[['+','회전각 · 토크 도달',2]],                   ok:'토크 기준 도달', tool:['screw']},
+  path  :{n:'경로 따라가기', f:[['to','경로 (찍은 점)','point']],             rw:[['−','경로에서 벗어남',2]],                       ok:'경로 오차 ≤ 5 mm'},
+  open  :{n:'열기·닫기',     f:[['obj','무엇을 (문·서랍)','obj']],            rw:[['+','열린 정도',2]],                             ok:'90% 이상 열림', tool:['gripper']},
+};
+const TOOLS={none:'공구 끝만',gripper:'두 손가락 그리퍼',vacuum:'흡착 (진공)',screw:'체결 공구'};
+const COMMON_RW=[['−','시간 (스텝마다)',.01],['−','크거나 급한 움직임',.1],['종료','설비와 충돌 · 시간 초과','']];
+const TGT={
+  panel:{kind:'point',label:'나사 패널 S3 · 구멍 H1~H4',pos:[9.355,1.33,-3.5]},
+  part :{kind:'obj',  label:'부품 P-12 (40×30 mm · 0.2 kg)',pos:[8.75,.935,-2.6]},
+  bin  :{kind:'zone', label:'부품 상자 (작업대 S3)',pos:[8.75,.92,-2.6]},
+  jig  :{kind:'point',label:'지그 J1 (작업대 S3)',pos:[8.85,.93,-4.25]},
+  floor:{kind:'zone', label:'바닥 구역 (작업대 앞)',pos:[8.55,.02,-1.3]},
+  fpart:{kind:'obj',  label:'바닥에 떨어진 부품',pos:[8.55,.02,-1.3]},
+};
+const TASK_PRESETS=[
+  {id:'reach',    n:'구멍 맞추기',            d:'해 본 것 · 패널 구멍 4곳',   tool:'none',   steps:[{k:'reach',to:'panel'}]},
+  {id:'pickplace',n:'상자에서 집어 지그에 놓기', d:'부품 공급',                 tool:'gripper',steps:[{k:'pick',obj:'part',from:'bin'},{k:'carry',to:'jig'},{k:'place',to:'jig'}]},
+  {id:'floor',    n:'바닥에서 주워 상자에 넣기', d:'떨어진 부품 회수',          tool:'gripper',steps:[{k:'pick',obj:'fpart',from:'floor'},{k:'carry',to:'bin'},{k:'place',to:'bin'}]},
+  {id:'screw',    n:'나사 체결',              d:'다가가기 → 끼우기 → 돌리기', tool:'screw',  steps:[{k:'reach',to:'panel'},{k:'insert',to:'panel'},{k:'turn',to:'panel'}]},
+  {id:'blank',    n:'빈 작업',                d:'직접 조합',                  tool:'gripper',steps:[]},
+];
+function mkTask(id){
+  const p=TASK_PRESETS.find(x=>x.id===id);
+  return {preset:id,n:p.n,tool:p.tool,w:{},steps:p.steps.map(s=>{ const o={k:s.k}; Object.keys(s).forEach(f=>{ if(f!=='k') o[f]=JSON.parse(JSON.stringify(TGT[s[f]])); }); return o; })};
+}
+S.tdef=mkTask('reach'); S.tb={sel:0,field:null,msg:'',prev:false};
+function setPreset(id){ S.tdef=mkTask(id); S.task=id; S.tb.sel=0; S.tb.field=null; S.tb.prev=false; if(V.mk) rebuildMarkers(); }
+const isPick=()=>S.tdef.steps.some(s=>s.k==='pick');
+const goalName=i=>isPick()?`P${i+1}`:`H${i+1}`;
+const goalWord=()=>isPick()?'부품 위치':'구멍';
+function reachFixed(pos){   // 고정 팔이 닿는가 (어깨 높이 1.25 m, 바닥에 직접이면 0.35 m)
+  const sy=S.place==='floor'?.35:1.25, rr=Math.hypot(pos[0]-8.3,pos[2]+3.5)-.15;
+  return Math.hypot(rr,pos[1]-sy)<=1.17;
+}
+const reachOK=pos=>S.robot==='mm'||reachFixed(pos);
+const needDrive=()=>S.robot==='mm'&&S.tdef.steps.some(s=>PRIMS[s.k].f.some(([f])=>s[f]&&!reachFixed(s[f].pos)));
+const toolOK=k=>!PRIMS[k].tool||PRIMS[k].tool.includes(S.tdef.tool);
+function taskIssues(){
+  const t=S.tdef, out=[], far=[];
+  if(!t.steps.length) out.push({t:'기본 동작을 하나 이상 넣으세요'});
+  t.steps.forEach((s,i)=>{ const P=PRIMS[s.k];
+    P.f.forEach(([f,lab])=>{ if(!s[f]) out.push({t:`${i+1}단계 ${P.n}: "${lab}" 아직 안 찍음`}); else if(!reachOK(s[f].pos)) far.push(s[f].label); });
+    if(!toolOK(s.k)) out.push({t:`${P.n}에는 ${P.tool.map(x=>TOOLS[x]).join(' 또는 ')} 필요`,fix:[TOOLS[P.tool[0]]+'로 바꾸기',`S.tdef.tool='${P.tool[0]}'`]});
+  });
+  const uf=[...new Set(far)];
+  if(uf.length) out.unshift({t:`팔이 안 닿아요: ${uf.join(', ')}`,fix:['R100+M1013(움직이는 팔)로 바꾸기',"S.robot='mm'"]});
+  return out.filter((x,i,a)=>a.findIndex(y=>y.t===x.t)===i);
+}
+function chainHTML(small){
+  const st=S.tdef.steps;
+  if(!st.length) return '<span class="mini">왼쪽에서 기본 동작을 눌러 추가하세요</span>';
+  const drive=needDrive()?`<span class="blk auto">🚗 주행 <small>자동 추가</small></span><span class="arr">→</span>`:'';
+  return drive+st.map((s,i)=>{ const P=PRIMS[s.k], bad=P.f.some(([f])=>!s[f]||!reachOK(s[f].pos))||!toolOK(s.k);
+    return small?`<span class="blk ${bad?'warn':''}">${P.n}</span>`
+      :`<span class="blk ${S.tb.sel===i?'on':''} ${bad?'warn':''}" onclick="selStep(${i})"><i>${i+1}</i>${P.n}<button title="앞으로" onclick="event.stopPropagation();mvStep(${i},-1)">◀</button><button title="뒤로" onclick="event.stopPropagation();mvStep(${i},1)">▶</button><button title="빼기" onclick="event.stopPropagation();rmStep(${i})">✕</button></span>`; }).join('<span class="arr">→</span>');
+}
+function taskCard(){
+  const t=S.tdef, iss=taskIssues();
+  return `<div class="card col"><h3>③ 작업 <span class="r"><button class="btn sm pri" onclick="openTask()">✎ 작업 만들기</button></span></h3>
+    <div class="stack">${TASK_PRESETS.slice(0,3).map(p=>`<button class="opt ${t.preset===p.id?'on':''}" onclick="setPreset('${p.id}');render()"><b>${p.n}</b><span>${p.d}</span></button>`).join('')}</div>
+    <div class="chainS">${t.preset==='custom'?'<b style="font-size:12px">내가 만든 작업</b> ':''}${chainHTML(true)}</div>
+    <div class="mini">공구: ${TOOLS[t.tool]} · 시간 ≤ 8 s${iss.length?`<br><span style="color:#b45309">⚠️ ${iss[0].t}${iss.length>1?` 외 ${iss.length-1}건`:''}</span>`:needDrive()?'<br>🚗 주행 단계 자동 추가 (자율주행 지도 사용)':''}</div></div>`;
+}
+function selStep(i){ S.tb.sel=i; const s=S.tdef.steps[i]; const e=PRIMS[s.k].f.find(([f])=>!s[f]); S.tb.field=e?e[0]:null; drawTask(); }
+function custom(){ S.tdef.preset='custom'; S.tdef.n='내가 만든 작업'; S.task='custom'; S.tb.prev=false; }
+function addStep(k){ S.tdef.steps.push({k}); custom(); selStep(S.tdef.steps.length-1); }
+function rmStep(i){ S.tdef.steps.splice(i,1); custom(); S.tb.sel=Math.max(0,Math.min(S.tb.sel,S.tdef.steps.length-1)); S.tb.field=null; drawTask(); }
+function mvStep(i,d){ const a=S.tdef.steps, j=i+d; if(j<0||j>=a.length) return; [a[i],a[j]]=[a[j],a[i]]; custom(); S.tb.sel=j; drawTask(); }
+
+/* 트윈 3D에 작업대 물건 놓기 (부품 상자, 부품, 지그, 바닥에 떨어진 부품) */
+V.addTaskObjs=function(){
+  const T3=THREE, sc=V.sc, M=(c)=>new T3.MeshStandardMaterial({color:c,roughness:.7,metalness:.05});
+  const bx=(w,h,d,c,x,y,z,name,par=sc)=>{ const m=new T3.Mesh(new T3.BoxGeometry(w,h,d),M(c)); m.position.set(x,y,z); m.castShadow=m.receiveShadow=true; m.userData.name=name; par.add(m); return m; };
+  const bin=new T3.Group(); sc.add(bin); const bc=0x3f7d5a, B=TGT.bin.pos;
+  bx(.36,.01,.26,bc,B[0],.905,B[2],'부품 상자 (작업대 S3)',bin);
+  [[0,-.13,.36,.01],[0,.13,.36,.01],[-.18,0,.01,.26],[.18,0,.01,.26]].forEach(([dx,dz,w,d])=>bx(w,.1,d,bc,B[0]+dx,.95,B[2]+dz,'부품 상자 (작업대 S3)',bin));
+  V.partHome=[[-.07,-.05],[.07,-.05],[-.07,.05],[.07,.05]].map(([dx,dz])=>[B[0]+dx,.925,B[2]+dz]);
+  V.parts=V.partHome.map(p=>{ const m=bx(.04,.03,.04,0x2f6fed,p[0],p[1],p[2],'부품 P-12 (40×30 mm · 0.2 kg)'); m.userData.part=true; return m; });
+  const J=TGT.jig.pos; bx(.18,.02,.18,0xf2b233,J[0],.91,J[2],'지그 J1 (작업대 S3)'); bx(.06,.006,.06,0x7a5a12,J[0],.922,J[2],'지그 J1 (작업대 S3)');
+  [[8.55,-1.3],[8.42,-1.18],[8.7,-1.42]].forEach(([x,z],i)=>{ const m=bx(.04,.03,.04,0x2f6fed,x,.015,z,'바닥에 떨어진 부품'); m.userData.part=true; m.rotation.y=i*.7; });
+  V.mk=new T3.Group(); sc.add(V.mk); V.tlabels=[];
+};
+function resetParts(){ if(!V.parts) return; V.parts.forEach((m,i)=>m.position.set(...V.partHome[i])); TELE.held=false; }
+function rebuildMarkers(){
+  const T3=THREE; while(V.mk.children.length) V.mk.remove(V.mk.children[0]);
+  V.tlabels=[];
+  S.tdef.steps.forEach((s,i)=>PRIMS[s.k].f.forEach(([f,lab])=>{ const t=s[f]; if(!t) return;
+    const on=S.tb.sel===i, col=reachOK(t.pos)?(on?0xea580c:0x2563eb):0xdc2626, mat=new T3.MeshBasicMaterial({color:col,transparent:true,opacity:.85,side:T3.DoubleSide});
+    let m;
+    if(t.kind==='zone'){ m=new T3.Mesh(new T3.RingGeometry(.12,.15,40),mat); m.rotation.x=-Math.PI/2; m.position.set(t.pos[0],t.pos[1]+.012,t.pos[2]); }
+    else if(t.kind==='obj'){ m=new T3.Mesh(new T3.RingGeometry(.045,.06,32),mat); m.rotation.x=-Math.PI/2; m.position.set(t.pos[0],t.pos[1]-.01,t.pos[2]); }
+    else { m=new T3.Mesh(new T3.SphereGeometry(.022,16,12),mat); m.position.set(...t.pos); }
+    V.mk.add(m); V.tlabels.push({txt:`${i+1} ${PRIMS[s.k].n} · ${lab}`,on,pos:new T3.Vector3(t.pos[0],t.pos[1]+(t.kind==='point'?.03:t.kind==='obj'?.17:.02),t.pos[2])});
+  }));
+}
+function taskFrame(){
+  V.bGroup.visible=false; V.m2.position.x=-4.5; V.ring.visible=V.tol.visible=false; V.trailGeo.setDrawRange(0,0);
+  V.ik(START);
+  const lay=document.getElementById('tlab'); if(!lay) return;
+  const w=lay.clientWidth, h=lay.clientHeight;
+  if(lay.children.length!==V.tlabels.length) lay.innerHTML=V.tlabels.map(l=>`<span class="tlabel ${l.on?'on':''}">${l.txt}</span>`).join('');
+  V.tlabels.forEach((l,i)=>{ const v=l.pos.clone().project(V.cam), el=lay.children[i]; if(!el) return;
+    el.style.left=((v.x+1)/2*w)+'px'; el.style.top=((1-v.y)/2*h)+'px'; el.style.display=v.z<1?'':'none'; });
+}
+function visibleChain(o){ for(;o;o=o.parent) if(!o.visible) return false; return true; }
+function under(o,root){ for(;o;o=o.parent) if(o===root) return true; return false; }
+V.onClick=function(e){
+  if(V.mode!=='task') return;
+  const st=S.tdef.steps[S.tb.sel], f=st&&PRIMS[st.k].f.find(x=>x[0]===S.tb.field);
+  if(!f){ S.tb.msg='먼저 오른쪽에서 단계의 항목 "찍기"를 누르세요'; drawTask(); return; }
+  const rc=V.r.domElement.getBoundingClientRect(), ray=new THREE.Raycaster();
+  ray.setFromCamera(new THREE.Vector2((e.clientX-rc.left)/rc.width*2-1,-(e.clientY-rc.top)/rc.height*2+1),V.cam);
+  const hit=ray.intersectObjects(V.sc.children,true).find(h=>h.object.isMesh&&visibleChain(h.object)&&!under(h.object,V.armBase)&&!under(h.object,V.mk)&&h.object!==V.ring&&h.object!==V.tol);
+  if(!hit) return;
+  const name=(()=>{ for(let o=hit.object;o;o=o.parent) if(o.userData.name) return o.userData.name; return '설비'; })();
+  if(f[2]==='obj'){
+    if(!hit.object.userData.part&&st.k!=='open'){ S.tb.msg='물체를 클릭하세요 (파란 부품). 새 물체는 왼쪽 "물체 CAD 올리기"로'; drawTask(); return; }
+    const p=hit.object.getWorldPosition(new THREE.Vector3()); st[f[0]]={kind:'obj',label:name,pos:[p.x,p.y,p.z]};
+  } else {
+    const p=hit.point; st[f[0]]={kind:f[2],label:name+(f[2]==='zone'?' 위 구역':' 위 지점'),pos:[+p.x.toFixed(3),+p.y.toFixed(3),+p.z.toFixed(3)]};
+  }
+  S.tb.msg=`${S.tb.sel+1}단계 ${PRIMS[st.k].n} · ${f[1]} → ${st[f[0]].label}${reachOK(st[f[0]].pos)?'':' (⚠️ 팔이 안 닿음)'}`; S.tb.prev=false;
+  const nx=PRIMS[st.k].f.find(([k])=>!st[k]); S.tb.field=nx?nx[0]:null;
+  drawTask();
+};
+
+/* 작업 만들기 창 (떠 있는 창) */
+function openTask(){
+  if(!V.ready && !V.init()){ alert('vendor/three.min.js 파일을 찾지 못했습니다.'); return; }
+  const w=document.getElementById('taskw');
+  w.innerHTML=`<div class="fh" id="taskHead"><b>작업 만들기</b><span style="color:#aab3c5;font-size:12px">${S.ws.name} · 기본 동작을 이어 붙이고, 트윈 3D에서 대상·구역·목표를 클릭해서 찍습니다 · 창 위쪽을 끌면 옮겨집니다</span>
+      <span style="margin-left:auto"></span><button class="btn sm pri" onclick="closeTask()">이 작업으로 학습 ✓</button></div>
+    <div class="fb" style="grid-template-columns:230px 1fr 330px">
+      <div class="col nofl" id="tbL" style="border-right:1px solid var(--line);padding:10px 12px;gap:8px"></div>
+      <div class="col" style="min-width:0">
+        <div class="chainbar" id="tbChain"></div>
+        <div class="view3d" id="task3d" style="border-radius:0"><div class="hud" id="tbHud"></div><div id="tlab" style="position:absolute;inset:0;pointer-events:none;overflow:hidden"></div></div>
+        <div class="row" id="tbChk" style="padding:7px 12px;border-top:1px solid var(--line);flex-wrap:wrap;gap:6px;font-size:12.5px"></div></div>
+      <div class="col nofl" id="tbR" style="border-left:1px solid var(--line);padding:10px 12px;gap:8px"></div>
+    </div>`;
+  w.classList.remove('hidden');
+  V.mode='task'; V.setView('near'); V.dist=3.9; V.yaw=2.55; V.pitch=.72; V.tgt.set(8.65,.55,-2.55);
+  document.getElementById('task3d').prepend(V.r.domElement); V.w=0;
+  if(S.tb.sel>=S.tdef.steps.length) S.tb.sel=0;
+  drawTask(); dragWin(w,document.getElementById('taskHead'));
+}
+function closeTask(){ V.mode='replay'; V.setView('near'); document.getElementById('taskw').classList.add('hidden'); render(); }
+function drawTask(){
+  const t=S.tdef, st=t.steps[S.tb.sel], iss=taskIssues();
+  rebuildMarkers(); const lay=document.getElementById('tlab'); if(lay) lay.innerHTML='';
+  document.getElementById('tbL').innerHTML=`<b>템플릿</b><div class="stack" style="gap:5px">${TASK_PRESETS.map(p=>`<button class="opt ${t.preset===p.id?'on':''}" onclick="setPreset('${p.id}');drawTask()"><b>${p.n}</b><span>${p.d}</span></button>`).join('')}</div>
+    <b style="margin-top:4px">기본 동작 <span class="mini" style="font-weight:400">눌러서 뒤에 추가</span></b>
+    <div class="grid g2" style="gap:5px">${Object.entries(PRIMS).map(([k,p])=>`<button class="btn sm" style="justify-content:flex-start" onclick="addStep('${k}')">＋ ${p.n}</button>`).join('')}</div>
+    <button class="btn sm" onclick="S.tb.msg='시안: STEP·OBJ·GLB를 올리면 트윈 위에 놓고 무게·마찰·집는 곳을 정합니다';drawTask()">⇪ 물체 CAD 올리기</button>`;
+  document.getElementById('tbChain').innerHTML=`<span class="mini" style="margin-right:6px">${t.n}</span>${chainHTML(false)}`;
+  const P=st&&PRIMS[st.k];
+  document.getElementById('tbHud').innerHTML = !st?'<b>기본 동작</b>을 왼쪽에서 추가하세요'
+    : S.tb.field?`<b>찍는 중</b> · ${S.tb.sel+1}단계 ${P.n} · ${P.f.find(x=>x[0]===S.tb.field)[1]}<br>→ 3D에서 클릭 (${P.f.find(x=>x[0]===S.tb.field)[2]==='obj'?'파란 부품 같은 물체':'바닥 · 작업대 · 상자 · 패널 표면'})${S.tb.msg?`<br><span style="color:#fde68a">${S.tb.msg}</span>`:''}`
+    : `${S.tb.msg||'단계를 고르고 오른쪽 항목의 <b>찍기</b>를 누르세요'}<br><span style="color:#aab3c5">끌어서 돌리기 · 휠로 확대</span>`;
+  document.getElementById('tbChk').innerHTML = iss.length
+    ? iss.slice(0,3).map(x=>`<span class="tag warn">⚠️ ${x.t}</span>${x.fix?`<button class="btn sm" onclick="${x.fix[1]};drawTask()">${x.fix[0]}</button>`:''}`).join('')+(iss.length>3?`<span class="mini">외 ${iss.length-3}건</span>`:'')
+    : `<span class="tag ok">✅ 바로 학습할 수 있어요</span><span class="mini">대상 다 찍음 · 팔이 닿음 · 공구 맞음${needDrive()?' · 🚗 주행 단계 자동 추가':''}</span>`;
+  let k=0; const rws=t.steps.flatMap((s,i)=>PRIMS[s.k].rw.map(([sg,txt,wt],j)=>[sg,`${i+1} ${PRIMS[s.k].n}: ${txt}`,wt,`${i}-${j}`]));
+  const rwRow=([sg,txt,wt,key])=>`<div class="rw"><span class="sg ${sg==='+'?'p':'m'}">${sg}</span><span style="flex:1">${txt}</span>${wt===''?'':`<input type="number" step="0.5" value="${t.w[key]??wt}" onchange="S.tdef.w['${key}']=+this.value;S.tb.prev=false">`}</div>`;
+  document.getElementById('tbR').innerHTML=`
+    <div class="card" style="padding:9px 11px">${st?`<h3 style="margin-bottom:6px">${S.tb.sel+1}단계 · ${P.n}</h3>
+      ${P.f.map(([f,lab,kind])=>{ const v=st[f], act=S.tb.field===f; return `<div class="frow ${act?'on':''}"><div style="flex:1;min-width:0"><div class="mini">${lab}</div><b style="font-size:12.5px">${v?v.label:'— 아직 안 찍음'}</b>${v&&!reachOK(v.pos)?' <span class="tag warn">팔이 안 닿음</span>':''}${v&&kind==='obj'?'<div class="mini xi">무게·마찰은 기본값 (바꿀 수 있음) · 집는 곳 자동 계산</div>':''}</div><button class="btn sm ${act?'pri':''}" onclick="S.tb.field='${f}';S.tb.msg='';drawTask()">${act?'클릭 대기…':'찍기'}</button></div>`; }).join('')}
+      <div class="mini" style="margin-top:4px">성공 조건: <b style="color:var(--ink)">${P.ok}</b></div>`:'<div class="mini">단계가 없습니다</div>'}</div>
+    <div><b style="font-size:13px">공구</b><div class="opts" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px">${Object.entries(TOOLS).map(([k2,n])=>`<button class="chip ${t.tool===k2?'on':''}" onclick="S.tdef.tool='${k2}';custom();drawTask()">${n}</button>`).join('')}</div></div>
+    <div><b style="font-size:13px">보상 · 감점 <span class="mini" style="font-weight:400">단계에서 자동으로 만들어짐 · 가중치만 조정</span></b>
+      <div class="rws">${rws.map(rwRow).join('')}<div class="rw"><span class="sg m">공통</span><span style="flex:1">시간 <input type="number" step="0.01" value="${t.w.c0??.01}" onchange="S.tdef.w.c0=+this.value"> · 급한 움직임 <input type="number" step="0.1" value="${t.w.c1??.1}" onchange="S.tdef.w.c1=+this.value"> · 충돌·시간 초과 → 종료</span></div></div>
+      <div class="row" style="margin-top:5px"><button class="btn sm" ${iss.length?'disabled':''} onclick="S.tb.prev=true;drawTask()">보상 미리보기</button>
+        <span class="mini" style="flex:1">${S.tb.prev?'자동 시연 20개로 계산: 성공 <b style="color:var(--ok)">+9.1</b> · 실패 <b>+1.8</b> → ✅ 성공이 확실히 높음 (예시)':'GPU 쓰기 전에 보상 설계 실수 잡기'}</span></div></div>
+    <div class="mini">시연: 자동 시연은 ${isPick()?'<b>집는 곳 계산(파지 계획)</b> + ':''}경로 계획으로 만들고, 웹 시연 단축키에 ${isPick()?'<b>Space 잡기/놓기</b>가 추가됩니다':'추가 키는 없습니다'}.</div>`;
+}
+
+/* 웹 시연: 집기 작업이면 Space로 잡기/놓기 */
+const keyList=()=>KEYS.concat(isPick()?[['Space','Space','잡기 / 놓기']]:[]);
+function placeTarget(){ const s=[...S.tdef.steps].reverse().find(s=>(s.k==='place'||s.k==='carry')&&s.to); return new THREE.Vector3(...(s?s.to.pos:TGT.jig.pos)); }
+function grip(){
+  const T=TELE, part=V.parts[T.g], tg=placeTarget();
+  if(!T.held){ if(T.p.distanceTo(part.position)<=.05){ T.held=true; teleMsg('잡았어요 → 주황 고리로 옮겨서 Space로 놓으세요'); } else teleMsg('파란 부품에 5 cm 안으로 다가가서 Space'); return; }
+  T.held=false;
+  if(Math.hypot(part.position.x-tg.x,part.position.z-tg.z)<=.03){ part.position.set(tg.x,tg.y+.015,tg.z); if(T.rec) saveTele(true,'자동 판정'); else teleMsg('놓기 성공 (녹화 중이 아니라 저장 안 됨)'); }
+  else { part.position.y=.925; teleMsg('목표 밖에 놓았어요. ⌫로 버리고 다시 하세요'); }
+}
+function teleFramePick(dt){
+  const T=TELE, tg=placeTarget(), part=V.parts[T.g];
+  V.bGroup.visible=false; V.m2.position.x=-4.5; V.tol.visible=false;
+  V.ring.visible=true; V.ring.rotation.set(Math.PI/2,0,0); V.ring.scale.setScalar(1.3); V.ring.position.set(tg.x,tg.y+.006,tg.z);
+  let p;
+  if(T.replay){ T.ri+=dt*30*V.speed; const i=Math.min(T.replay.length-1,Math.floor(T.ri)); p=T.replay[i]; setTrail(T.replay.slice(0,i+1)); if(T.ri>T.replay.length+45){ T.replay=null; T.p.copy(START); resetParts(); } }
+  else {
+    const k=T.keys, m=((k.ShiftLeft||k.ShiftRight)?.06:.25)*dt;
+    if(k.KeyW)T.p.x+=m; if(k.KeyS)T.p.x-=m; if(k.KeyD)T.p.z+=m; if(k.KeyA)T.p.z-=m; if(k.KeyQ)T.p.y+=m; if(k.KeyE)T.p.y-=m;
+    T.p.x=Math.min(9.37,Math.max(8.45,T.p.x)); T.p.y=Math.min(1.9,Math.max(.93,T.p.y)); T.p.z=Math.min(-2.4,Math.max(-4.4,T.p.z));
+    p=T.p;
+    if(T.held) part.position.set(p.x,p.y-.03,p.z);
+    if(T.rec){ T.recT+=dt; T.acc+=dt; if(T.acc>=1/30){ T.acc=0; T.frames.push(p.clone()); } }
+    setTrail(T.rec?T.frames:[]);
+  }
+  V.ik(p);
+  const dP=p.distanceTo(part.position)*100, dT=Math.hypot(part.position.x-tg.x,part.position.z-tg.z)*100, hud=document.getElementById('thud');
+  if(hud) hud.innerHTML=`<b>웹 시연</b> · 집어서 놓기 · 부품 <b>${goalName(T.g)}</b><br>${T.replay?'▶ 다시 보기':T.rec?`<span style="color:#fca5a5">● 녹화 중</span> ${T.recT.toFixed(1)} s`:'대기 중 — <b>R</b>로 녹화 시작'}<br>`+
+    (T.held?`② 잡음 ✅ → 주황 고리까지 <b style="color:${dT<=3?'#86efac':'#fca5a5'}">${dT.toFixed(1)} cm</b> · <b>Space</b>로 놓기`:`① 파란 부품까지 <b style="color:${dP<=5?'#86efac':'#fca5a5'}">${dP.toFixed(1)} cm</b> · 5 cm 안에서 <b>Space</b>로 잡기`);
+}
+
+function taskYaml(){
+  const t=S.tdef, f=v=>`{label: "${v.label}", pos: [${v.pos.map(x=>(+x).toFixed(2)).join(', ')}]}`;
+  return `  name: ${t.n}
+  tool: ${t.tool}
+  steps:${needDrive()?'\n    - {do: drive, auto: true}':''}
+${t.steps.map(s=>`    - do: ${s.k}\n`+PRIMS[s.k].f.filter(([k])=>s[k]).map(([k])=>`      ${k}: ${f(s[k])}`).join('\n')).join('\n')}
+  success: {all_steps: true, time_s: 8}`;
+}
+/* ================= 공통 ================= */
+function bindDrop(id,cb){
+  const el=document.getElementById(id); if(!el) return;
+  el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('over');});
+  el.addEventListener('dragleave',()=>el.classList.remove('over'));
+  el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('over'); const f=e.dataTransfer.files[0]; if(f) cb(f);});
+}
+render();
+</script>
+</body>
+</html>

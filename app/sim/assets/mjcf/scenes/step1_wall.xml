@@ -1,0 +1,86 @@
+<!--
+  Step 1 장면: 바닥 + 조명 + R100/M1013 + 벽 + 목표 영역(50x50 cm) + 목표점(지름 2 cm)
+
+  좌표 (월드 = R100 base_link, 바닥 높이, +x가 로봇 앞)
+  - 벽 표면: x = 0.766 (R100 앞면 0.466 + 30 cm)
+  - 목표 영역: y -0.25~0.25, z 0.35~0.85 (중심 z=0.6). 목표점은 이 안에서 무작위 (코드에서 mocap_pos 설정)
+
+  로봇은 <include>가 아니라 attach로 불러온다. include는 로봇 파일의 meshdir를
+  이 파일 기준으로 해석해서 메쉬 경로가 깨진다.
+-->
+<mujoco model="step1_wall">
+  <compiler angle="radian"/>
+  <option timestep="0.002" integrator="implicitfast"/>
+
+  <statistic center="0.3 0 0.6" extent="1.6"/>
+
+  <visual>
+    <headlight diffuse="0.6 0.6 0.6" ambient="0.3 0.3 0.3" specular="0 0 0"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+    <global azimuth="135" elevation="-20" offwidth="1280" offheight="960"/>
+  </visual>
+
+  <asset>
+    <model name="robot" file="../r100_m1013.xml"/>
+    <texture type="skybox" builtin="gradient" rgb1="0.3 0.5 0.7" rgb2="0 0 0" width="512" height="3072"/>
+    <texture type="2d" name="groundplane" builtin="checker" mark="edge" rgb1="0.2 0.3 0.4" rgb2="0.1 0.2 0.3" markrgb="0.8 0.8 0.8" width="300" height="300"/>
+    <material name="groundplane" texture="groundplane" texuniform="true" texrepeat="5 5" reflectance="0.2"/>
+    <material name="wall" rgba="0.85 0.85 0.82 1"/>
+    <material name="target_area" rgba="0.95 0.75 0.3 1"/>
+  </asset>
+
+  <worldbody>
+    <light pos="0 0 3" dir="0 0 -1" directional="true"/>
+    <!-- 앞 카메라: 로봇 왼쪽 뒤 위에서 벽 목표 영역을 바라봄 (LeRobot 이미지 관측 "front") -->
+    <camera name="front" pos="-0.5 -0.55 1.35" xyaxes="0.3985 -0.9172 0 0.4379 0.1902 0.8787" fovy="55"/>
+    <!-- back: 로봇 뒤 위(살짝 오른쪽)에서 벽을 바라봄 (웹 조작 화면용). 화면 왼쪽 = +y -->
+    <camera name="back" pos="-0.758 -0.369 1.064" xyaxes="0.2588 -0.9659 0.0000 0.2985 0.0800 0.9511" fovy="50"/>
+    <geom name="floor" size="0 0 0.05" type="plane" material="groundplane"/>
+    <attach model="robot" body="base_link" prefix=""/>
+
+    <!-- 벽: R100 앞면(x=0.466)에서 30 cm → 벽 표면 x=0.766. 폭 1.5 m, 높이 1.5 m, 두께 2 cm -->
+    <body name="wall" pos="0.766 0 0">
+      <geom name="wall" type="box" size="0.01 0.75 0.75" pos="0.01 0 0.75" material="wall"/>
+      <!-- 목표 영역: 50 x 50 cm, 중심 높이 0.6 m (0.35~0.85 m). 색만 칠한 얇은 판 (충돌 X) -->
+      <geom name="target_area" type="box" size="0.0005 0.25 0.25" pos="-0.0005 0 0.6"
+            material="target_area" contype="0" conaffinity="0"/>
+      <site name="target_area_center" pos="0 0 0.6" size="0.003" rgba="1 1 1 1" group="4"/>
+    </body>
+
+    <!-- 목표점: 지름 2 cm 초록 원. mocap이라 코드에서 data.mocap_pos로 옮긴다 (충돌 X) -->
+    <body name="target" mocap="true" pos="0.766 0 0.6">
+      <geom name="target_dot" type="cylinder" size="0.01 0.0005" pos="-0.0015 0 0" euler="0 1.5707963 0"
+            rgba="0.1 0.85 0.2 1" contype="0" conaffinity="0"/>
+      <site name="target" size="0.002" rgba="0 0 0 0"/>
+    </body>
+
+    <!-- 정렬 지점 표시 (키보드 조작 도우미): 점 정면 5 cm 앞, 반지름 1 cm = 좌우·위아래 허용 오차.
+         geom group 5 → 학습용 카메라 이미지에는 안 나오고, 키보드 뷰어에서만 켠다 -->
+    <body name="pre_target" mocap="true" pos="0.716 0 0.6">
+      <geom name="pre_target_hint" type="sphere" size="0.01" group="5" rgba="1 0.9 0.1 0.35"
+            contype="0" conaffinity="0"/>
+      <!-- 키보드 조작용 보조 시점: 공에 붙어 있어서 항상 공이 화면 가운데. 서로 수직이라 시차 없이 축을 읽는다 -->
+      <!-- top: 공 40 cm 위에서 내려다봄. 화면 위 = 벽 쪽(+x), 화면 오른쪽 = 로봇의 오른쪽(−y) → 좌우·벽까지 거리 -->
+      <camera name="top" pos="0 0 0.4" xyaxes="0 -1 0 1 0 0" fovy="40"/>
+      <!-- left: 공 50 cm 왼쪽(+y)에서 옆으로 봄. 화면 왼쪽 = 벽 쪽(+x), 화면 위 = 위(+z) → 위아래·벽까지 거리 -->
+      <camera name="left" pos="0 0.5 0" xyaxes="-1 0 0 0 0 1" fovy="35"/>
+    </body>
+
+    <!-- 결과 알림등 (키보드 뷰어 전용, group 5): 목표 영역 위. 진행 중 회색, 성공 초록, 실패 빨강 -->
+    <body name="status_lamp" pos="0.755 0 0.95">
+      <geom name="status_lamp" type="box" size="0.01 0.25 0.03" group="5" rgba="0.4 0.4 0.4 1"
+            contype="0" conaffinity="0"/>
+    </body>
+  </worldbody>
+
+  <!-- 팔 자세 (관절 1~6, rad). 뷰어의 Key 번호 = 아래 순서 (0 zero, 1 home, 2 ready)
+       home : 두산 기본 홈 자세 (J3=90°, J5=90°). 툴이 아래를 향함
+       ready: 에피소드 시작 자세. 툴이 벽을 수직으로 바라보고, 끝이 목표 영역 중심 15 cm 앞 (0.616, 0, 0.6)
+              ArmController IK로 계산 (2026-11-26). J3=143° (한계 160°)
+       참고: 툴 끝이 벽에서 30 cm 이상 떨어지면 J3가 한계에 닿는다 → 작업 공간은 벽 앞 20 cm까지 권장 -->
+  <keyframe>
+    <key name="zero" qpos="0 0 0 0 0 0" ctrl="0 0 0 0 0 0"/>
+    <key name="home" qpos="0 0 1.5708 0 1.5708 0" ctrl="0 0 1.5708 0 1.5708 0"/>
+    <key name="ready" qpos="-0.1001 0.0569 2.5009 -0.1203 -0.9906 0.0664" ctrl="-0.1001 0.0569 2.5009 -0.1203 -0.9906 0.0664"/>
+  </keyframe>
+</mujoco>
